@@ -1,0 +1,10 @@
+{
+    "locationWebApp": "http://localhost:8081",
+    "ServerPort": 1999,
+    "DatabaseUrl": "postgresql+asyncpg://postgres:postgres@localhost:5432/walletter",
+    "JwtSecret": "dev-only-secret-change-me-in-production-0123456789abcdef",
+    "TokenExpireMinutes": 43200,
+    "useHttps": false,
+    "sslCertFile": "./certs/cert.pem",
+    "sslKeyFile": "./certs/key.pem"
+}
