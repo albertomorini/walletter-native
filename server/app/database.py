@@ -5,14 +5,8 @@ Only the tables are ensured at startup (see ensure_tables).
 """
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
-from sqlalchemy.orm import DeclarativeBase
 
 from . import config
-
-
-class Base(DeclarativeBase):
-    pass
-
 
 # pool_pre_ping: transparently recycle connections dropped by the server (e.g. after a restart)
 engine = create_async_engine(config.DATABASE_URL, pool_pre_ping=True)
@@ -21,10 +15,10 @@ SessionLocal = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=
 
 async def ensure_tables() -> None:
     """Create the tables at startup if they do not exist yet."""
-    from . import models_db  # noqa: F401 — registers the tables on Base.metadata
+    from . import models_db
 
     async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
+        await conn.run_sync(models_db.Base.metadata.create_all)
 
 
 async def get_session():

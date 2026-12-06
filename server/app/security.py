@@ -12,6 +12,9 @@ from . import config
 ALGORITHM = "HS256"
 _PBKDF2_ITERATIONS = 200_000
 
+ACCESS_TOKEN_EXPIRE_MINUTES = 15  # short-lived
+REFRESH_TOKEN_EXPIRE_DAYS = 7  # long-lived
+
 
 def hash_password(password: str) -> str:
     salt = secrets.token_hex(16)
@@ -28,15 +31,33 @@ def verify_password(password: str, stored: str) -> bool:
         return False
 
 
-def create_access_token(email: str) -> str:
-    expire = datetime.now(timezone.utc) + timedelta(minutes=config.TOKEN_EXPIRE_MINUTES)
-    return jwt.encode({"sub": email, "exp": expire}, config.JWT_SECRET, algorithm=ALGORITHM)
 
-
-def decode_token(token: str) -> str:
+def decode_token(token: str, expected_type: str = "access") -> str:
     """Return the user email (sub) or raise jwt.PyJWTError."""
     payload = jwt.decode(token, config.JWT_SECRET, algorithms=[ALGORITHM])
+    if payload.get("type") != expected_type:
+        raise jwt.InvalidTokenError(f"expected {expected_type} token")
     sub = payload.get("sub")
     if not sub:
         raise jwt.InvalidTokenError("missing sub claim")
     return sub
+
+
+def _create_token(email: str, token_type: str, lifetime: timedelta) -> str:
+    expire = datetime.now(timezone.utc) + lifetime
+    return jwt.encode(
+        {"sub": email, "type": token_type, "exp": expire},
+        config.JWT_SECRET,
+        algorithm=ALGORITHM,
+    )
+
+
+def create_access_token(email: str) -> str:
+    return _create_token(
+        email, "access", timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    )
+
+
+def create_refresh_token(email: str) -> str:
+    return _create_token(email, "refresh", timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS))
+

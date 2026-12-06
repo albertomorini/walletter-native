@@ -8,8 +8,8 @@ from pydantic import BaseModel
 
 
 class AuthBody(BaseModel):
-    Email: str
-    Password: str  # plain text; the server hashes/verifies it
+    email: str
+    password: str  # plain text; the server hashes/verifies it
 
 
 class TransactionBody(BaseModel):
@@ -25,4 +25,8 @@ class DeleteTransactionBody(BaseModel):
 
 
 class ImportBody(BaseModel):
-    DataB64: str  # data-url of the JSON backup, e.g. "data:application/json;base64,...."
+    DataB64: str
+
+
+class RefreshBody(BaseModel):
+    refreshToken: str
