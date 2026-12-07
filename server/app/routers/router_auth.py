@@ -3,59 +3,49 @@ import asyncio
 import jwt
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import JSONResponse
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from .. import config, crud, database, security
-from ..schemas import AuthBody, RefreshBody
-
-
-bearer = HTTPBearer(auto_error=False)
-
-
-async def current_user_email(
-    credentials: HTTPAuthorizationCredentials = Depends(bearer),
-) -> str:
-    """Resolve the JWT from the Authorization header to the user email."""
-    if credentials is None:
-        raise HTTPException(status_code=401, detail="Missing bearer token")
-    try:
-        return security.decode_token(credentials.credentials)
-    except jwt.PyJWTError:
-        raise HTTPException(status_code=401, detail="Invalid or expired token")
-
+from .. import database, security
+from ..models_and_schemas.schemas_generated import AuthBody, RefreshBody, UserOut
+from ..security import jwt_check
+from ..services import user
 
 router = APIRouter(tags=["auth"])
 protected = APIRouter(
     tags=["auth"],
-    dependencies=[Depends(current_user_email)],  # JWT required on all routes below
+    dependencies=[Depends(jwt_check)],  # JWT required on all routes below
 )
 router.include_router(protected)
 
 
-@router.post("/getAuth")
-async def get_auth(
+@router.post("/auth")
+async def auth_get_jwt(
     body: AuthBody, session: AsyncSession = Depends(database.get_session)
 ) -> JSONResponse:
-    user = await crud.get_user_by_email(session, body.email)
+    x = await user.get_user_by_email(session, body.email)
     # PBKDF2 verification is CPU-heavy: run it off the event loop
-    ok = user is not None and await asyncio.to_thread(
-        security.verify_password, body.password, user.password
+    ok = x is not None and await asyncio.to_thread(
+        security.verify_password, body.password, x.password
     )
     if not ok:
-        return JSONResponse({"usr": None})
+        return JSONResponse({"usr": None}, status_code=404)
+
+    access = security.create_access_token(x.username)
+    refresh = security.create_refresh_token(x.username)
     return JSONResponse(
         {
             "usr": {
-                **crud.user_to_dict(user),
-                "token": security.create_access_token(user.username),
+                "email": x.username,
+                "createdAt": x.dc.isoformat() if x.dc else None,
+                **access,  # token, tokenExpiresIn
+                **refresh,  # refreshToken, refreshExpiresIn
             }
         }
     )
 
 
-@router.post("/refreshToken")
-async def refresh_token(
+@router.post("/refresh_auth_token")
+async def refresh_auth_token(
     body: RefreshBody, session: AsyncSession = Depends(database.get_session)
 ) -> JSONResponse:
     try:
@@ -63,51 +53,64 @@ async def refresh_token(
     except jwt.PyJWTError:
         return JSONResponse({"usr": None}, status_code=401)
 
-    user = await crud.get_user_by_email(session, email)
-    if user is None:
+    x = await user.get_user_by_email(session, email)
+    if x is None:
         return JSONResponse({"usr": None}, status_code=401)
 
     return JSONResponse(
         {
             "usr": {
-                **crud.user_to_dict(user),
-                "token": security.create_access_token(user.username),
-                "refreshToken": security.create_refresh_token(user.username),
+                "email": x.username,
+                **security.create_access_token(x.username),
+                **security.create_refresh_token(x.username)
             }
         }
     )
 
 
-@protected.get("/user")
+### __________________________________________________________________________________________________ ##
+
+"""
+Get info about user
+"""
+
+
+@protected.get("/user", response_model=UserOut)
 async def get_info_user(
     userid: int | None = None,
     useremail: str | None = None,
     session: AsyncSession = Depends(database.get_session),
 ):
-
     if userid is not None:
-        user = await crud.get_info_user(session, userid)
+        usr = await user.get_info_user(session, userid)
+    elif useremail is not None:
+        usr = await user.get_user_by_email(session, useremail)
     else:
-        user = await crud.get_user_by_email(session, useremail)
-    print(user)
-    if user is None:
-        return JSONResponse({"usr": None}, status_code=404)
+        raise HTTPException(status_code=400, detail="userid or useremail required")
 
-    return JSONResponse({"usr": {**crud.user_to_dict(user)}})
+    if usr is None:
+        raise HTTPException(status_code=404, detail="user not found")
+
+    return usr  # FastAPI: Users → UserOut (from_attributes) → JSON
 
 
 @router.post("/user")
-async def register(
+async def register_new_user(
     body: AuthBody, session: AsyncSession = Depends(database.get_session)
 ) -> JSONResponse:
-    user = await crud.register_user(session, body.email, body.password)
-    if user is None:  # already exists
+    x = await user.register_user(session, body.email, body.password)
+    if x is None:  # already exists
         return JSONResponse({"usr": None}, status_code=500)
+
+    access = security.create_access_token(x.username)
+    refresh = security.create_refresh_token(x.username)
     return JSONResponse(
         {
             "usr": {
-                **crud.user_to_dict(user),
-                "token": security.create_access_token(user.username),
+                "email": x.username,
+                "createdAt": x.dc,
+                **access,  # token, tokenExpiresIn
+                **refresh,  # refreshToken, refreshExpiresIn
             }
         }
     )

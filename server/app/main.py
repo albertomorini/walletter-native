@@ -4,13 +4,12 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 
-from . import config, database
+from . import config
 from .routers import router_auth, router_transactions
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    await database.ensure_tables()
     yield
 
 

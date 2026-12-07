@@ -7,8 +7,8 @@ from typing import Optional
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from .models_db import Users
-from .security import hash_password
+from ..models_and_schemas.models_db import Users
+from ..security import hash_password
 
 
 async def get_user_by_email(session: AsyncSession, email: str) -> Optional[Users]:
@@ -24,7 +24,9 @@ async def register_user(
     session: AsyncSession, email: str, password: str
 ) -> Optional[Users]:
     """Create the user if it does not exist yet; return None if it already exists."""
+    print(email)
     if await get_user_by_email(session, email) is not None:
+        print("here")
         return None
     # PBKDF2 is CPU-heavy: hash off the event loop so other requests keep running
     psw = await asyncio.to_thread(hash_password, password)
@@ -40,8 +42,3 @@ async def register_user(
     return user
 
 
-def user_to_dict(user: Users) -> dict:
-    return {
-        "email": user.username,
-        "created_at": user.dc.isoformat() if user.dc else None,
-    }

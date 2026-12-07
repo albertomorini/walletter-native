@@ -1,6 +1,6 @@
+from typing import Optional
 import datetime
 import decimal
-from typing import Optional
 
 from sqlalchemy import (
     Boolean,
@@ -13,6 +13,7 @@ from sqlalchemy import (
     PrimaryKeyConstraint,
     String,
     Table,
+    text,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
@@ -39,7 +40,10 @@ class Categories(Base):
         primary_key=True,
         autoincrement=True,
     )
-    title: Mapped[Optional[str]] = mapped_column(String(200))  # noqa: UP045
+    env_id: Mapped[int] = mapped_column(
+        Integer, nullable=False, server_default=text("0")
+    )
+    title: Mapped[Optional[str]] = mapped_column(String(200))
     dc: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime)
     dm: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime)
     icon: Mapped[Optional[str]] = mapped_column(String(20))
