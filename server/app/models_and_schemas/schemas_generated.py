@@ -27,3 +27,6 @@ UserOut: type[BaseModel] = make_schema(Users, name="User")
 
 MovementsBody = make_schema(Movements, name="MovementsBody")
 MovementsOut = make_schema(Movements, name="MovementsOut")
+
+EnvBody = make_schema(Envs, name="EnvBody")
+EnvOut = make_schema(Envs, name="EnvOut")

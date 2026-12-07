@@ -1,0 +1,6 @@
+{
+    "basedpyright.typeCheckingMode": "off",
+    "pyright.typeCheckingMode": "off",
+    "pythonPath": "/home/alby/projects/walletter-native/server/.venv/bin/python",
+    "typeCheckingMode": "off"
+}

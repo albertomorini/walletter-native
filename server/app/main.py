@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import RedirectResponse
 
 from . import config
-from .routers import router_auth, router_transactions
+from .routers import router_auth, router_envs, router_transactions
 
 
 @asynccontextmanager
@@ -25,6 +25,7 @@ app.add_middleware(
 
 app.include_router(router_auth.router)
 app.include_router(router_transactions.router)
+app.include_router(router_envs.router)
 
 
 @app.get("/")

@@ -1,0 +1,4 @@
+{
+    "pythonPath": "server/.venv/bin/python",
+    "typeCheckingMode": "off"
+}

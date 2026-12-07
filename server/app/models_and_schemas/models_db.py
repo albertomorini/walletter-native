@@ -4,7 +4,6 @@ import decimal
 
 from sqlalchemy import (
     Boolean,
-    Column,
     DateTime,
     ForeignKeyConstraint,
     Identity,
@@ -12,7 +11,6 @@ from sqlalchemy import (
     Numeric,
     PrimaryKeyConstraint,
     String,
-    Table,
     text,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
@@ -78,16 +76,20 @@ class Users(Base):
     dc: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime)
     dm: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime)
 
+    envs: Mapped[list["Envs"]] = relationship("Envs", back_populates="owner")
     movements: Mapped[list["Movements"]] = relationship(
         "Movements", back_populates="owner"
     )
 
 
-t_envs = Table(
-    "envs",
-    Base.metadata,
-    Column(
-        "id",
+class Envs(Base):
+    __tablename__ = "envs"
+    __table_args__ = (
+        ForeignKeyConstraint(["owner_id"], ["users.id"], name="envs_owner_id_fkey"),
+        PrimaryKeyConstraint("id", name="pk_id"),
+    )
+
+    id: Mapped[int] = mapped_column(
         Integer,
         Identity(
             always=True,
@@ -98,12 +100,13 @@ t_envs = Table(
             cycle=False,
             cache=1,
         ),
-        nullable=False,
-    ),
-    Column("name", String(100)),
-    Column("owner_id", Integer),
-    ForeignKeyConstraint(["owner_id"], ["users.id"], name="envs_owner_id_fkey"),
-)
+        primary_key=True,
+        autoincrement=True,
+    )
+    name: Mapped[Optional[str]] = mapped_column(String(100))
+    owner_id: Mapped[Optional[int]] = mapped_column(Integer)
+
+    owner: Mapped[Optional["Users"]] = relationship("Users", back_populates="envs")
 
 
 class Movements(Base):

@@ -1,17 +1,13 @@
 """Database operations on Postgres via SQLAlchemy."""
 
-import asyncio
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Optional
 
-from sqlalchemy import select, delete
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models_and_schemas.models_db import Categories
-from ..security import hash_password
-from ..models_and_schemas.schemas_generated import Categories, CategoryBody
-
-from datetime import datetime, timezone, UTC
+from ..models_and_schemas.schemas_generated import CategoryBody
 
 
 async def merge_category(

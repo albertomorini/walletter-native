@@ -1,0 +1,14 @@
+{
+    "python.languageServer": "None",
+    "venvPath": ".",
+    "venv": ".venv",
+    "typeCheckingMode": "standard", // o "off" se vuoi zero squiggle di tipi
+    // i chiacchieroni di BasedPyright, tacitati uno a uno:
+    "reportUnusedImport": false,
+    "reportUnknownMemberType": false,
+    "reportUnknownVariableType": false,
+    "reportUnknownArgumentType": false,
+    "reportUnknownParameterType": false,
+    "reportMissingTypeStubs": false,
+    "python-envs.defaultEnvManager": "ms-python.python:system"
+}
