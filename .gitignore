@@ -4,3 +4,6 @@ server/tmpExpoImpo/
 app/node_modules/
 app/.expo/
 .DS_Store
+
+server/certs/
+server/config.json
