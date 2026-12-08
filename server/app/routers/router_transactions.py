@@ -1,11 +1,17 @@
+from typing import List
 from fastapi.responses import JSONResponse
 from turtle import getcanvas
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.ext.asyncio.base import asyncstartablecontext
+
+from ..services.user import get_user_by_email
+
+from ..services.movements import get_movement, get_movements, merge_movement
 
 from .. import database
-from ..models_and_schemas.schemas_generated import CategoryBody, CategoryOut
+from ..models_and_schemas.schemas_generated import CategoryBody, CategoryOut, MovementsBody, MovementsOut
 from ..security import jwt_check
 from ..services.category import *
 
@@ -67,78 +73,24 @@ async def category_delete(
     return JSONResponse({"deleted": 1, "ex_title": xx.title}, status_code=200)
 
 
+@protected.get("/movements",response_model=list[MovementsOut])
+async def movements_get(env_id:int,session: AsyncSession = Depends(database.get_session)):
+    xx = await get_movements(session,env_id)
+    return JSONResponse(xx)
 
+@protected.get("/movement/{id}",response_model=MovementsOut)
+async def movement_get(id:int, session: AsyncSession=Depends(database.get_session)):
+    x = await get_movement(session, id)
+    return JSONResponse(x)
 
+@protected.post("/movement", response_model=MovementsOut)
+async def movement_merge(
+    body: MovementsBody,
+    user_email: str = Depends(jwt_check),
+    session: AsyncSession = Depends(database.get_session),
+):
+    user = await get_user_by_email(session, user_email)
+    if user is None:
+        raise HTTPException(status_code=401, detail="User not found")
 
-
-# @router.post("/transaction")
-# async def save_transaction(
-#     body: TransactionBody,
-#     email: str = Depends(current_user_email),
-#     session: AsyncSession = Depends(database.get_session),
-# ) -> JSONResponse:
-#     try:
-#         result = await crud.save_transaction(session, email, body.model_dump())
-#     except ValueError as exc:
-#         return JSONResponse({"error": str(exc)}, status_code=400)
-#     return JSONResponse({"transaction": result})
-
-
-# @router.post("/deleteTransaction")
-# async def delete_transaction(
-#     body: DeleteTransactionBody,
-#     email: str = Depends(current_user_email),
-#     session: AsyncSession = Depends(database.get_session),
-# ) -> JSONResponse:
-#     result = await crud.delete_transaction(session, email, body.idTransaction)
-#     if result is None:
-#         return JSONResponse({"deleteTransaction": None}, status_code=500)
-#     return JSONResponse({"deleteTransaction": result})
-
-
-# @router.post("/getAllTransaction")
-# async def get_all_transaction(
-#     email: str = Depends(current_user_email),
-#     session: AsyncSession = Depends(database.get_session),
-# ) -> JSONResponse:
-#     return JSONResponse(
-#         {"transactions": await crud.get_all_transactions(session, email)}
-#     )
-
-
-# @router.post("/getExistingReferences")
-# async def get_existing_references(
-#     email: str = Depends(current_user_email),
-#     session: AsyncSession = Depends(database.get_session),
-# ) -> JSONResponse:
-#     references = await crud.get_existing_references(session, email)
-#     return JSONResponse({"singleReferences": references})
-
-
-# @router.post("/getExport")
-# async def get_export(
-#     email: str = Depends(current_user_email),
-#     session: AsyncSession = Depends(database.get_session),
-# ) -> Response:
-#     transactions = await crud.get_all_transactions(session, email)
-#     payload = json.dumps({"transactions": transactions})
-#     filename = f"WalletterExport_{date.today().isoformat()}.json"
-#     # like the Node server: the body is the raw JSON file, sent as a download
-#     return Response(
-#         content=payload,
-#         media_type="application/json",
-#         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
-#     )
-
-
-# @router.post("/doImport")
-# async def do_import(
-#     body: ImportBody,
-#     email: str = Depends(current_user_email),
-#     session: AsyncSession = Depends(database.get_session),
-# ) -> JSONResponse:
-#     try:
-#         result = await crud.do_import(session, email, body.DataB64)
-#     except ValueError as exc:
-#         return JSONResponse({"error": str(exc)}, status_code=400)
-#     return JSONResponse(result)
+    return await merge_movement(session, body, user.id)

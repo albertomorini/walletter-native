@@ -35,7 +35,15 @@ async def env_get(
     id: int,
     session: AsyncSession = Depends(database.get_session),
 ):
-    return await get_env(id)
+    return await get_env(session,id)
+    
+
+@protected.get("/envs", response_model=list[EnvOut])
+async def env_get(
+    session: AsyncSession = Depends(database.get_session),
+):
+    return await get_env(session)
+
 
 
 @protected.delete("/env/{id}", status_code=204)
