@@ -1,3 +1,44 @@
+# WIP 
+
+
+To generate client request API (from openapi.json provided by FastAPI Python backend)
+```sh
+npx orval --input http://10.0.0.3:12349/openapi.json --output src/api/generated.ts
+```
+To generate classes and objects from PostgreSQL 
+```sh
+#!/bin/bash
+# setup.sh - setup ambiente + generazione classi SQLAlchemy
+set -e
+cd "$(dirname "$0")"
+
+DB_URL="postgresql+psycopg://alberto:Atlante1999%21@localhost:5432/walletter"
+
+# 1. venv se non esiste
+if [ ! -d .venv ]; then
+    echo ">>> creo venv"
+    python -m venv .venv
+fi
+
+# 2. attiva
+source .venv/bin/activate
+
+# 3. dipendenze (idempotente: rilancia pure quante volte vuoi)
+echo ">>> installo dipendenze"
+pip install -q "sqlacodegen" "sqlalchemy[asyncio]" "psycopg[binary]" asyncpg alembic
+
+# 4. genera le classi
+echo ">>> genero models_db.py"
+sqlacodegen "$DB_URL" --outfile models_db.py
+
+# 5. congela le dipendenze
+pip freeze > requirements.txt
+
+echo ">>> fatto: models_db.py pronto"
+
+```
+
+
 # Walletter — native edition
 
 Duplicate of [walletter](../walletter), without Ionic: the app is **React Native (Expo) styled with Tamagui**, and the server is **Python FastAPI + PostgreSQL with JWT auth**.
@@ -31,23 +72,23 @@ Connection string and JWT secret live in `server/config.json` (env vars `DATABAS
 
 Auth endpoints take email/password in the body and return a JWT:
 
-| Endpoint | Body | Response |
-|---|---|---|
-| `POST /getAuth` | `{Email, Password}` | `{"usr": {email, premium, token} \| null}` |
-| `POST /user` | `{Email, Password}` (sign up) | `{"usr": {..., token}}` or `500 {"usr": null}` if exists |
+| Endpoint        | Body                          | Response                                                 |
+| --------------- | ----------------------------- | -------------------------------------------------------- |
+| `POST /getAuth` | `{Email, Password}`           | `{"usr": {email, premium, token} \| null}`               |
+| `POST /user`    | `{Email, Password}` (sign up) | `{"usr": {..., token}}` or `500 {"usr": null}` if exists |
 
 All other endpoints need `Authorization: Bearer <jwt>`:
 
-| Endpoint | Body | Response |
-|---|---|---|
-| `POST /transaction` | `{Amount, Date, IsOutcome, Reference, id?}` | `{"transaction": {...}}` (insert if `id` null, update otherwise) |
-| `POST /deleteTransaction` | `{idTransaction}` | `{"deleteTransaction": {"deletedCount": n}}` |
-| `POST /getAllTransaction` | `{}` | `{"transactions": [...]}` |
-| `POST /getExistingReferences` | `{}` | `{"singleReferences": [...]}` |
-| `POST /getExport` | `{}` | JSON file download `{"transactions": [...]}` |
-| `POST /doImport` | `{DataB64}` (data-url of a backup JSON) | `{"insertedCount": n}` |
-| `GET /` | — | 302 redirect to `locationWebApp` |
-| `GET /health` | — | `{"status": "ok"}` |
+| Endpoint                      | Body                                        | Response                                                         |
+| ----------------------------- | ------------------------------------------- | ---------------------------------------------------------------- |
+| `POST /transaction`           | `{Amount, Date, IsOutcome, Reference, id?}` | `{"transaction": {...}}` (insert if `id` null, update otherwise) |
+| `POST /deleteTransaction`     | `{idTransaction}`                           | `{"deleteTransaction": {"deletedCount": n}}`                     |
+| `POST /getAllTransaction`     | `{}`                                        | `{"transactions": [...]}`                                        |
+| `POST /getExistingReferences` | `{}`                                        | `{"singleReferences": [...]}`                                    |
+| `POST /getExport`             | `{}`                                        | JSON file download `{"transactions": [...]}`                     |
+| `POST /doImport`              | `{DataB64}` (data-url of a backup JSON)     | `{"insertedCount": n}`                                           |
+| `GET /`                       | —                                           | 302 redirect to `locationWebApp`                                 |
+| `GET /health`                 | —                                           | `{"status": "ok"}`                                               |
 
 Transactions keep the original Mongo shape in responses: `{_id, Email, Amount, Date, IsOutcome, Reference}`.
 

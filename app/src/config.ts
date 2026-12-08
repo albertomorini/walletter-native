@@ -4,18 +4,33 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 const DEFAULT_SERVER_URL = 'http://10.0.0.3:1999'
 const STORAGE_KEY = 'ServerUrl'
 
-let serverUrl = DEFAULT_SERVER_URL
+let serverUrl: string | null = null
+let loadPromise: Promise<void> | null = null
 
-export async function loadServerUrl() {
-    const saved = await AsyncStorage.getItem(STORAGE_KEY)
-    if (saved) serverUrl = saved
+function normalizeUrl(url: string): string | null {
+    const trimmed = url.trim().replace(/\/+$/, '')
+    if (!/^https?:\/\/[\w.-]+(:\d+)?(\/[\w\-./]*)?$/.test(trimmed)) return null
+    return trimmed
 }
 
-export function getServerUrl() {
-    return serverUrl
+export async function loadServerUrl(): Promise<void> {
+    if (!loadPromise) {
+        loadPromise = (async () => {
+            const saved = await AsyncStorage.getItem(STORAGE_KEY)
+            serverUrl = normalizeUrl(saved ?? '') ?? DEFAULT_SERVER_URL
+        })()
+    }
+    return loadPromise
 }
 
-export async function setServerUrl(url: string) {
-    serverUrl = url.replace(/\/+$/, '') // strip trailing slash
-    await AsyncStorage.setItem(STORAGE_KEY, serverUrl)
+export async function getServerUrl(): Promise<string> {
+    await loadServerUrl()
+    return serverUrl!
+}
+
+export async function setServerUrl(url: string): Promise<void> {
+    const normalized = normalizeUrl(url)
+    if (!normalized) throw new Error('URL del server non valido')
+    serverUrl = normalized
+    await AsyncStorage.setItem(STORAGE_KEY, normalized)
 }
