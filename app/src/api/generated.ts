@@ -4,12 +4,7 @@
  * Walletter
  * OpenAPI spec version: 0.1.0
  */
-import axios from 'axios';
-import type {
-  AxiosRequestConfig,
-  AxiosResponse
-} from 'axios';
-
+import { orvalFetch } from './orvalFetch';
 export interface AuthBody {
   email: string;
   password: string;
@@ -101,421 +96,731 @@ export type MovementsGetMovementsGetParams = {
 
 export type HealthHealthGet200 = { [key: string]: unknown };
 
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
+const jsonRequestOptions = <Method extends string>(method: Method, body: unknown, headers: globalThis.Parameters<typeof getHeaders>[number]) => ({
+  method,
+  headers: getHeaders({ 'Content-Type': 'application/json' }, headers),
+  body: JSON.stringify(body),
+});
+
+export type getInfoUserUserGetResponse200 = {
+  data: User
+  status: 200
+}
+
+export type getInfoUserUserGetResponse422 = {
+  data: HTTPValidationError
+  status: 422
+}
+
+export type getInfoUserUserGetResponseSuccess = (getInfoUserUserGetResponse200) & {
+  headers: Headers;
+};
+export type getInfoUserUserGetResponseError = (getInfoUserUserGetResponse422) & {
+  headers: Headers;
+};
+
+export type getInfoUserUserGetResponse = (getInfoUserUserGetResponseSuccess | getInfoUserUserGetResponseError)
+
+export const getGetInfoUserUserGetUrl = (params?: GetInfoUserUserGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/user?${stringifiedParams}` : `/user`
+}
+
 /**
  * @summary Get Info User
  */
-export const getInfoUserUserGet = (
-    params?: GetInfoUserUserGetParams, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<User>> => {
-    return axios.get(
-      `/user`,{
+export const getInfoUserUserGet = async (params?: GetInfoUserUserGetParams, options?: Parameters<typeof orvalFetch>[1]): Promise<getInfoUserUserGetResponse> => {
+
+  return orvalFetch<getInfoUserUserGetResponse>(getGetInfoUserUserGetUrl(params),
+  {
     ...options,
-        params: {...params, ...options?.params},}
-    );
+    method: 'GET'
+
+
   }
-export const getGetInfoUserUserGetUrl = (params?: GetInfoUserUserGetParams,) => {
+);}
 
-  return axios.create({
-    baseURL: '',
-    params: null,
-  }).getUri({
-    url: `/user`,
-    baseURL: '',
-    params,
 
-  });
+
+export type registerNewUserUserPostResponse200 = {
+  data: unknown
+  status: 200
+}
+
+export type registerNewUserUserPostResponse422 = {
+  data: HTTPValidationError
+  status: 422
+}
+
+export type registerNewUserUserPostResponseSuccess = (registerNewUserUserPostResponse200) & {
+  headers: Headers;
+};
+export type registerNewUserUserPostResponseError = (registerNewUserUserPostResponse422) & {
+  headers: Headers;
+};
+
+export type registerNewUserUserPostResponse = (registerNewUserUserPostResponseSuccess | registerNewUserUserPostResponseError)
+
+export const getRegisterNewUserUserPostUrl = () => {
+
+
+
+
+  return `/user`
 }
 
 /**
  * @summary Register New User
  */
-export const registerNewUserUserPost = (
-    authBody: AuthBody, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<unknown>> => {
-    return axios.post(
-      `/user`,
-      authBody,options
-    );
+export const registerNewUserUserPost = async (authBody: AuthBody, options?: Parameters<typeof orvalFetch>[1]): Promise<registerNewUserUserPostResponse> => {
+
+  return orvalFetch<registerNewUserUserPostResponse>(getRegisterNewUserUserPostUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', authBody, options?.headers)
   }
-export const getRegisterNewUserUserPostUrl = () => {
-
-  return axios.create({
-    baseURL: '',
-    params: null,
-  }).getUri({
-    url: `/user`,
-    baseURL: '',
+);}
 
 
-  });
+
+export type authGetJwtAuthPostResponse200 = {
+  data: unknown
+  status: 200
+}
+
+export type authGetJwtAuthPostResponse422 = {
+  data: HTTPValidationError
+  status: 422
+}
+
+export type authGetJwtAuthPostResponseSuccess = (authGetJwtAuthPostResponse200) & {
+  headers: Headers;
+};
+export type authGetJwtAuthPostResponseError = (authGetJwtAuthPostResponse422) & {
+  headers: Headers;
+};
+
+export type authGetJwtAuthPostResponse = (authGetJwtAuthPostResponseSuccess | authGetJwtAuthPostResponseError)
+
+export const getAuthGetJwtAuthPostUrl = () => {
+
+
+
+
+  return `/auth`
 }
 
 /**
  * @summary Auth Get Jwt
  */
-export const authGetJwtAuthPost = (
-    authBody: AuthBody, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<unknown>> => {
-    return axios.post(
-      `/auth`,
-      authBody,options
-    );
+export const authGetJwtAuthPost = async (authBody: AuthBody, options?: Parameters<typeof orvalFetch>[1]): Promise<authGetJwtAuthPostResponse> => {
+
+  return orvalFetch<authGetJwtAuthPostResponse>(getAuthGetJwtAuthPostUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', authBody, options?.headers)
   }
-export const getAuthGetJwtAuthPostUrl = () => {
-
-  return axios.create({
-    baseURL: '',
-    params: null,
-  }).getUri({
-    url: `/auth`,
-    baseURL: '',
+);}
 
 
-  });
+
+export type refreshAuthTokenRefreshAuthTokenPostResponse200 = {
+  data: unknown
+  status: 200
+}
+
+export type refreshAuthTokenRefreshAuthTokenPostResponse422 = {
+  data: HTTPValidationError
+  status: 422
+}
+
+export type refreshAuthTokenRefreshAuthTokenPostResponseSuccess = (refreshAuthTokenRefreshAuthTokenPostResponse200) & {
+  headers: Headers;
+};
+export type refreshAuthTokenRefreshAuthTokenPostResponseError = (refreshAuthTokenRefreshAuthTokenPostResponse422) & {
+  headers: Headers;
+};
+
+export type refreshAuthTokenRefreshAuthTokenPostResponse = (refreshAuthTokenRefreshAuthTokenPostResponseSuccess | refreshAuthTokenRefreshAuthTokenPostResponseError)
+
+export const getRefreshAuthTokenRefreshAuthTokenPostUrl = () => {
+
+
+
+
+  return `/refresh_auth_token`
 }
 
 /**
  * @summary Refresh Auth Token
  */
-export const refreshAuthTokenRefreshAuthTokenPost = (
-    refreshBody: RefreshBody, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<unknown>> => {
-    return axios.post(
-      `/refresh_auth_token`,
-      refreshBody,options
-    );
+export const refreshAuthTokenRefreshAuthTokenPost = async (refreshBody: RefreshBody, options?: Parameters<typeof orvalFetch>[1]): Promise<refreshAuthTokenRefreshAuthTokenPostResponse> => {
+
+  return orvalFetch<refreshAuthTokenRefreshAuthTokenPostResponse>(getRefreshAuthTokenRefreshAuthTokenPostUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', refreshBody, options?.headers)
   }
-export const getRefreshAuthTokenRefreshAuthTokenPostUrl = () => {
-
-  return axios.create({
-    baseURL: '',
-    params: null,
-  }).getUri({
-    url: `/refresh_auth_token`,
-    baseURL: '',
+);}
 
 
-  });
+
+export type categoriesListCategoryGetResponse200 = {
+  data: CategoryOut[]
+  status: 200
+}
+
+export type categoriesListCategoryGetResponseSuccess = (categoriesListCategoryGetResponse200) & {
+  headers: Headers;
+};
+;
+
+export type categoriesListCategoryGetResponse = (categoriesListCategoryGetResponseSuccess)
+
+export const getCategoriesListCategoryGetUrl = () => {
+
+
+
+
+  return `/category`
 }
 
 /**
  * @summary Categories List
  */
-export const categoriesListCategoryGet = (
-     options?: AxiosRequestConfig
- ): Promise<AxiosResponse<CategoryOut[]>> => {
-    return axios.get(
-      `/category`,options
-    );
+export const categoriesListCategoryGet = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<categoriesListCategoryGetResponse> => {
+
+  return orvalFetch<categoriesListCategoryGetResponse>(getCategoriesListCategoryGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
   }
-export const getCategoriesListCategoryGetUrl = () => {
-
-  return axios.create({
-    baseURL: '',
-    params: null,
-  }).getUri({
-    url: `/category`,
-    baseURL: '',
+);}
 
 
-  });
+
+export type categoryMergeCategoryPostResponse200 = {
+  data: unknown
+  status: 200
+}
+
+export type categoryMergeCategoryPostResponse422 = {
+  data: HTTPValidationError
+  status: 422
+}
+
+export type categoryMergeCategoryPostResponseSuccess = (categoryMergeCategoryPostResponse200) & {
+  headers: Headers;
+};
+export type categoryMergeCategoryPostResponseError = (categoryMergeCategoryPostResponse422) & {
+  headers: Headers;
+};
+
+export type categoryMergeCategoryPostResponse = (categoryMergeCategoryPostResponseSuccess | categoryMergeCategoryPostResponseError)
+
+export const getCategoryMergeCategoryPostUrl = () => {
+
+
+
+
+  return `/category`
 }
 
 /**
  * @summary Category Merge
  */
-export const categoryMergeCategoryPost = (
-    categoryBody: CategoryBody, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<unknown>> => {
-    return axios.post(
-      `/category`,
-      categoryBody,options
-    );
+export const categoryMergeCategoryPost = async (categoryBody: CategoryBody, options?: Parameters<typeof orvalFetch>[1]): Promise<categoryMergeCategoryPostResponse> => {
+
+  return orvalFetch<categoryMergeCategoryPostResponse>(getCategoryMergeCategoryPostUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', categoryBody, options?.headers)
   }
-export const getCategoryMergeCategoryPostUrl = () => {
-
-  return axios.create({
-    baseURL: '',
-    params: null,
-  }).getUri({
-    url: `/category`,
-    baseURL: '',
+);}
 
 
-  });
+
+export type categoryGetCategoryIdGetResponse200 = {
+  data: CategoryOut
+  status: 200
+}
+
+export type categoryGetCategoryIdGetResponse422 = {
+  data: HTTPValidationError
+  status: 422
+}
+
+export type categoryGetCategoryIdGetResponseSuccess = (categoryGetCategoryIdGetResponse200) & {
+  headers: Headers;
+};
+export type categoryGetCategoryIdGetResponseError = (categoryGetCategoryIdGetResponse422) & {
+  headers: Headers;
+};
+
+export type categoryGetCategoryIdGetResponse = (categoryGetCategoryIdGetResponseSuccess | categoryGetCategoryIdGetResponseError)
+
+export const getCategoryGetCategoryIdGetUrl = (id: number,) => {
+
+
+
+
+  return `/category/${id}`
 }
 
 /**
  * @summary Category Get
  */
-export const categoryGetCategoryIdGet = (
-    id: number, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<CategoryOut>> => {
-    return axios.get(
-      `/category/${id}`,options
-    );
+export const categoryGetCategoryIdGet = async (id: number, options?: Parameters<typeof orvalFetch>[1]): Promise<categoryGetCategoryIdGetResponse> => {
+
+  return orvalFetch<categoryGetCategoryIdGetResponse>(getCategoryGetCategoryIdGetUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
   }
-export const getCategoryGetCategoryIdGetUrl = (id: number,) => {
-
-  return axios.create({
-    baseURL: '',
-    params: null,
-  }).getUri({
-    url: `/category/${id}`,
-    baseURL: '',
+);}
 
 
-  });
+
+export type categoryDeleteCategoryIdDeleteResponse204 = {
+  data: void
+  status: 204
+}
+
+export type categoryDeleteCategoryIdDeleteResponse422 = {
+  data: HTTPValidationError
+  status: 422
+}
+
+export type categoryDeleteCategoryIdDeleteResponseSuccess = (categoryDeleteCategoryIdDeleteResponse204) & {
+  headers: Headers;
+};
+export type categoryDeleteCategoryIdDeleteResponseError = (categoryDeleteCategoryIdDeleteResponse422) & {
+  headers: Headers;
+};
+
+export type categoryDeleteCategoryIdDeleteResponse = (categoryDeleteCategoryIdDeleteResponseSuccess | categoryDeleteCategoryIdDeleteResponseError)
+
+export const getCategoryDeleteCategoryIdDeleteUrl = (id: number,) => {
+
+
+
+
+  return `/category/${id}`
 }
 
 /**
  * @summary Category Delete
  */
-export const categoryDeleteCategoryIdDelete = (
-    id: number, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<void>> => {
-    return axios.delete(
-      `/category/${id}`,options
-    );
+export const categoryDeleteCategoryIdDelete = async (id: number, options?: Parameters<typeof orvalFetch>[1]): Promise<categoryDeleteCategoryIdDeleteResponse> => {
+
+  return orvalFetch<categoryDeleteCategoryIdDeleteResponse>(getCategoryDeleteCategoryIdDeleteUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
   }
-export const getCategoryDeleteCategoryIdDeleteUrl = (id: number,) => {
-
-  return axios.create({
-    baseURL: '',
-    params: null,
-  }).getUri({
-    url: `/category/${id}`,
-    baseURL: '',
+);}
 
 
+
+export type movementsGetMovementsGetResponse200 = {
+  data: MovementsOut[]
+  status: 200
+}
+
+export type movementsGetMovementsGetResponse422 = {
+  data: HTTPValidationError
+  status: 422
+}
+
+export type movementsGetMovementsGetResponseSuccess = (movementsGetMovementsGetResponse200) & {
+  headers: Headers;
+};
+export type movementsGetMovementsGetResponseError = (movementsGetMovementsGetResponse422) & {
+  headers: Headers;
+};
+
+export type movementsGetMovementsGetResponse = (movementsGetMovementsGetResponseSuccess | movementsGetMovementsGetResponseError)
+
+export const getMovementsGetMovementsGetUrl = (params: MovementsGetMovementsGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
   });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/movements?${stringifiedParams}` : `/movements`
 }
 
 /**
  * @summary Movements Get
  */
-export const movementsGetMovementsGet = (
-    params: MovementsGetMovementsGetParams, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<MovementsOut[]>> => {
-    return axios.get(
-      `/movements`,{
+export const movementsGetMovementsGet = async (params: MovementsGetMovementsGetParams, options?: Parameters<typeof orvalFetch>[1]): Promise<movementsGetMovementsGetResponse> => {
+
+  return orvalFetch<movementsGetMovementsGetResponse>(getMovementsGetMovementsGetUrl(params),
+  {
     ...options,
-        params: {...params, ...options?.params},}
-    );
+    method: 'GET'
+
+
   }
-export const getMovementsGetMovementsGetUrl = (params: MovementsGetMovementsGetParams,) => {
+);}
 
-  return axios.create({
-    baseURL: '',
-    params: null,
-  }).getUri({
-    url: `/movements`,
-    baseURL: '',
-    params,
 
-  });
+
+export type movementGetMovementIdGetResponse200 = {
+  data: MovementsOut
+  status: 200
+}
+
+export type movementGetMovementIdGetResponse422 = {
+  data: HTTPValidationError
+  status: 422
+}
+
+export type movementGetMovementIdGetResponseSuccess = (movementGetMovementIdGetResponse200) & {
+  headers: Headers;
+};
+export type movementGetMovementIdGetResponseError = (movementGetMovementIdGetResponse422) & {
+  headers: Headers;
+};
+
+export type movementGetMovementIdGetResponse = (movementGetMovementIdGetResponseSuccess | movementGetMovementIdGetResponseError)
+
+export const getMovementGetMovementIdGetUrl = (id: number,) => {
+
+
+
+
+  return `/movement/${id}`
 }
 
 /**
  * @summary Movement Get
  */
-export const movementGetMovementIdGet = (
-    id: number, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<MovementsOut>> => {
-    return axios.get(
-      `/movement/${id}`,options
-    );
+export const movementGetMovementIdGet = async (id: number, options?: Parameters<typeof orvalFetch>[1]): Promise<movementGetMovementIdGetResponse> => {
+
+  return orvalFetch<movementGetMovementIdGetResponse>(getMovementGetMovementIdGetUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
   }
-export const getMovementGetMovementIdGetUrl = (id: number,) => {
-
-  return axios.create({
-    baseURL: '',
-    params: null,
-  }).getUri({
-    url: `/movement/${id}`,
-    baseURL: '',
+);}
 
 
-  });
+
+export type movementMergeMovementPostResponse200 = {
+  data: MovementsOut
+  status: 200
+}
+
+export type movementMergeMovementPostResponse422 = {
+  data: HTTPValidationError
+  status: 422
+}
+
+export type movementMergeMovementPostResponseSuccess = (movementMergeMovementPostResponse200) & {
+  headers: Headers;
+};
+export type movementMergeMovementPostResponseError = (movementMergeMovementPostResponse422) & {
+  headers: Headers;
+};
+
+export type movementMergeMovementPostResponse = (movementMergeMovementPostResponseSuccess | movementMergeMovementPostResponseError)
+
+export const getMovementMergeMovementPostUrl = () => {
+
+
+
+
+  return `/movement`
 }
 
 /**
  * @summary Movement Merge
  */
-export const movementMergeMovementPost = (
-    movementsBody: MovementsBody, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<MovementsOut>> => {
-    return axios.post(
-      `/movement`,
-      movementsBody,options
-    );
+export const movementMergeMovementPost = async (movementsBody: MovementsBody, options?: Parameters<typeof orvalFetch>[1]): Promise<movementMergeMovementPostResponse> => {
+
+  return orvalFetch<movementMergeMovementPostResponse>(getMovementMergeMovementPostUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', movementsBody, options?.headers)
   }
-export const getMovementMergeMovementPostUrl = () => {
-
-  return axios.create({
-    baseURL: '',
-    params: null,
-  }).getUri({
-    url: `/movement`,
-    baseURL: '',
+);}
 
 
-  });
+
+export type evsMergeEnvPostResponse200 = {
+  data: unknown
+  status: 200
+}
+
+export type evsMergeEnvPostResponse422 = {
+  data: HTTPValidationError
+  status: 422
+}
+
+export type evsMergeEnvPostResponseSuccess = (evsMergeEnvPostResponse200) & {
+  headers: Headers;
+};
+export type evsMergeEnvPostResponseError = (evsMergeEnvPostResponse422) & {
+  headers: Headers;
+};
+
+export type evsMergeEnvPostResponse = (evsMergeEnvPostResponseSuccess | evsMergeEnvPostResponseError)
+
+export const getEvsMergeEnvPostUrl = () => {
+
+
+
+
+  return `/env`
 }
 
 /**
  * @summary Evs Merge
  */
-export const evsMergeEnvPost = (
-    envBody: EnvBody, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<unknown>> => {
-    return axios.post(
-      `/env`,
-      envBody,options
-    );
+export const evsMergeEnvPost = async (envBody: EnvBody, options?: Parameters<typeof orvalFetch>[1]): Promise<evsMergeEnvPostResponse> => {
+
+  return orvalFetch<evsMergeEnvPostResponse>(getEvsMergeEnvPostUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', envBody, options?.headers)
   }
-export const getEvsMergeEnvPostUrl = () => {
-
-  return axios.create({
-    baseURL: '',
-    params: null,
-  }).getUri({
-    url: `/env`,
-    baseURL: '',
+);}
 
 
-  });
+
+export type envGetEnvIdGetResponse200 = {
+  data: EnvOut
+  status: 200
+}
+
+export type envGetEnvIdGetResponse422 = {
+  data: HTTPValidationError
+  status: 422
+}
+
+export type envGetEnvIdGetResponseSuccess = (envGetEnvIdGetResponse200) & {
+  headers: Headers;
+};
+export type envGetEnvIdGetResponseError = (envGetEnvIdGetResponse422) & {
+  headers: Headers;
+};
+
+export type envGetEnvIdGetResponse = (envGetEnvIdGetResponseSuccess | envGetEnvIdGetResponseError)
+
+export const getEnvGetEnvIdGetUrl = (id: number,) => {
+
+
+
+
+  return `/env/${id}`
 }
 
 /**
  * @summary Env Get
  */
-export const envGetEnvIdGet = (
-    id: number, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<EnvOut>> => {
-    return axios.get(
-      `/env/${id}`,options
-    );
+export const envGetEnvIdGet = async (id: number, options?: Parameters<typeof orvalFetch>[1]): Promise<envGetEnvIdGetResponse> => {
+
+  return orvalFetch<envGetEnvIdGetResponse>(getEnvGetEnvIdGetUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
   }
-export const getEnvGetEnvIdGetUrl = (id: number,) => {
-
-  return axios.create({
-    baseURL: '',
-    params: null,
-  }).getUri({
-    url: `/env/${id}`,
-    baseURL: '',
+);}
 
 
-  });
+
+export type envDeleteEnvIdDeleteResponse204 = {
+  data: void
+  status: 204
+}
+
+export type envDeleteEnvIdDeleteResponse422 = {
+  data: HTTPValidationError
+  status: 422
+}
+
+export type envDeleteEnvIdDeleteResponseSuccess = (envDeleteEnvIdDeleteResponse204) & {
+  headers: Headers;
+};
+export type envDeleteEnvIdDeleteResponseError = (envDeleteEnvIdDeleteResponse422) & {
+  headers: Headers;
+};
+
+export type envDeleteEnvIdDeleteResponse = (envDeleteEnvIdDeleteResponseSuccess | envDeleteEnvIdDeleteResponseError)
+
+export const getEnvDeleteEnvIdDeleteUrl = (id: number,) => {
+
+
+
+
+  return `/env/${id}`
 }
 
 /**
  * @summary Env Delete
  */
-export const envDeleteEnvIdDelete = (
-    id: number, options?: AxiosRequestConfig
- ): Promise<AxiosResponse<void>> => {
-    return axios.delete(
-      `/env/${id}`,options
-    );
+export const envDeleteEnvIdDelete = async (id: number, options?: Parameters<typeof orvalFetch>[1]): Promise<envDeleteEnvIdDeleteResponse> => {
+
+  return orvalFetch<envDeleteEnvIdDeleteResponse>(getEnvDeleteEnvIdDeleteUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
   }
-export const getEnvDeleteEnvIdDeleteUrl = (id: number,) => {
-
-  return axios.create({
-    baseURL: '',
-    params: null,
-  }).getUri({
-    url: `/env/${id}`,
-    baseURL: '',
+);}
 
 
-  });
+
+export type envGetEnvsGetResponse200 = {
+  data: EnvOut[]
+  status: 200
+}
+
+export type envGetEnvsGetResponseSuccess = (envGetEnvsGetResponse200) & {
+  headers: Headers;
+};
+;
+
+export type envGetEnvsGetResponse = (envGetEnvsGetResponseSuccess)
+
+export const getEnvGetEnvsGetUrl = () => {
+
+
+
+
+  return `/envs`
 }
 
 /**
  * @summary Env Get
  */
-export const envGetEnvsGet = (
-     options?: AxiosRequestConfig
- ): Promise<AxiosResponse<EnvOut[]>> => {
-    return axios.get(
-      `/envs`,options
-    );
+export const envGetEnvsGet = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<envGetEnvsGetResponse> => {
+
+  return orvalFetch<envGetEnvsGetResponse>(getEnvGetEnvsGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
   }
-export const getEnvGetEnvsGetUrl = () => {
-
-  return axios.create({
-    baseURL: '',
-    params: null,
-  }).getUri({
-    url: `/envs`,
-    baseURL: '',
+);}
 
 
-  });
+
+export type rootGetResponse200 = {
+  data: unknown
+  status: 200
+}
+
+export type rootGetResponseSuccess = (rootGetResponse200) & {
+  headers: Headers;
+};
+;
+
+export type rootGetResponse = (rootGetResponseSuccess)
+
+export const getRootGetUrl = () => {
+
+
+
+
+  return `/`
 }
 
 /**
  * @summary Root
  */
-export const rootGet = (
-     options?: AxiosRequestConfig
- ): Promise<AxiosResponse<unknown>> => {
-    return axios.get(
-      `/`,options
-    );
+export const rootGet = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<rootGetResponse> => {
+
+  return orvalFetch<rootGetResponse>(getRootGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
   }
-export const getRootGetUrl = () => {
-
-  return axios.create({
-    baseURL: '',
-    params: null,
-  }).getUri({
-    url: `/`,
-    baseURL: '',
+);}
 
 
-  });
+
+export type healthHealthGetResponse200 = {
+  data: HealthHealthGet200
+  status: 200
+}
+
+export type healthHealthGetResponseSuccess = (healthHealthGetResponse200) & {
+  headers: Headers;
+};
+;
+
+export type healthHealthGetResponse = (healthHealthGetResponseSuccess)
+
+export const getHealthHealthGetUrl = () => {
+
+
+
+
+  return `/health`
 }
 
 /**
  * @summary Health
  */
-export const healthHealthGet = (
-     options?: AxiosRequestConfig
- ): Promise<AxiosResponse<HealthHealthGet200>> => {
-    return axios.get(
-      `/health`,options
-    );
+export const healthHealthGet = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<healthHealthGetResponse> => {
+
+  return orvalFetch<healthHealthGetResponse>(getHealthHealthGetUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
   }
-export const getHealthHealthGetUrl = () => {
-
-  return axios.create({
-    baseURL: '',
-    params: null,
-  }).getUri({
-    url: `/health`,
-    baseURL: '',
-
-
-  });
-}
-
-export type GetInfoUserUserGetResult = AxiosResponse<User>
-export type RegisterNewUserUserPostResult = AxiosResponse<unknown>
-export type AuthGetJwtAuthPostResult = AxiosResponse<unknown>
-export type RefreshAuthTokenRefreshAuthTokenPostResult = AxiosResponse<unknown>
-export type CategoriesListCategoryGetResult = AxiosResponse<CategoryOut[]>
-export type CategoryMergeCategoryPostResult = AxiosResponse<unknown>
-export type CategoryGetCategoryIdGetResult = AxiosResponse<CategoryOut>
-export type CategoryDeleteCategoryIdDeleteResult = AxiosResponse<void>
-export type MovementsGetMovementsGetResult = AxiosResponse<MovementsOut[]>
-export type MovementGetMovementIdGetResult = AxiosResponse<MovementsOut>
-export type MovementMergeMovementPostResult = AxiosResponse<MovementsOut>
-export type EvsMergeEnvPostResult = AxiosResponse<unknown>
-export type EnvGetEnvIdGetResult = AxiosResponse<EnvOut>
-export type EnvDeleteEnvIdDeleteResult = AxiosResponse<void>
-export type EnvGetEnvsGetResult = AxiosResponse<EnvOut[]>
-export type RootGetResult = AxiosResponse<unknown>
-export type HealthHealthGetResult = AxiosResponse<HealthHealthGet200>
+);}

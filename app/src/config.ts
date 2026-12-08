@@ -1,7 +1,7 @@
 // app/src/config.ts
 import AsyncStorage from '@react-native-async-storage/async-storage'
 
-const DEFAULT_SERVER_URL = 'http://10.0.0.3:1999'
+const DEFAULT_SERVER_URL = 'http://10.0.0.3:12349'
 const STORAGE_KEY = 'ServerUrl'
 
 let serverUrl: string | null = null

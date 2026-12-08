@@ -24,13 +24,10 @@ async def register_user(
     session: AsyncSession, email: str, password: str
 ) -> Optional[Users]:
     """Create the user if it does not exist yet; return None if it already exists."""
-    print(email)
     if await get_user_by_email(session, email) is not None:
-        print("here")
         return None
     # PBKDF2 is CPU-heavy: hash off the event loop so other requests keep running
     psw = await asyncio.to_thread(hash_password, password)
-    print(psw)
     user = Users(
         username=email,
         password=psw,

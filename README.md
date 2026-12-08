@@ -1,7 +1,25 @@
 # WIP 
 
 
-To generate client request API (from openapi.json provided by FastAPI Python backend)
+To generate client request API (from openapi.json provided by FastAPI Python back
+```tsx
+import { defineConfig } from 'orval';
+
+export default defineConfig({
+    api: {
+        input: 'http://10.0.0.3:12349/openapi.json',
+        output: {
+            client: 'fetch',   // ← questo
+            target: './src/api/generated.ts',
+            override: {
+                mutator: { path: './src/api/orvalFetch.ts', name: 'orvalFetch' },
+            },
+        },
+    },
+});
+```
+Create the module orvalFetch
+
 ```sh
 npx orval --input http://10.0.0.3:12349/openapi.json --output src/api/generated.ts
 ```

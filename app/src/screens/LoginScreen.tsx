@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { bodyUser, doRequest } from '../api/client'
 import { useWalletter } from '../context/WalletterContext'
 import { colors } from '../theme'
+import { registerNewUserUserPost } from '../api/generated'
 
 export default function LoginScreen() {
   const { setUser } = useWalletter()
@@ -18,18 +19,22 @@ export default function LoginScreen() {
 
   async function processCredentials() {
     if (!email || !password) return
+    registerNewUserUserPost({
+      email: email,
+      password: password
+    })
     try {
-      // login or sign up — the server returns the JWT inside usr.token
-      const res = await doRequest(isLogin ? 'getAuth' : 'user', bodyUser(email, password))
-      
-      const json = await res.json()
-      if (json.usr != null && json.usr.token) {
-        const user = { Email: email, Token: json.usr.token }
-        setUser(user)
-        if (remember) await AsyncStorage.setItem('User', JSON.stringify(user))
-      } else {
-        flash('User not found')
-      }
+      // // login or sign up — the server returns the JWT inside usr.token
+      // const res = await doRequest(isLogin ? 'getAuth' : 'user', bodyUser(email, password))
+
+      // const json = await res.json()
+      // if (json.usr != null && json.usr.token) {
+      //   const user = { Email: email, Token: json.usr.token }
+      //   setUser(user)
+      //   if (remember) await AsyncStorage.setItem('User', JSON.stringify(user))
+      // } else {
+      //   flash('User not found')
+      // }
     } catch (err) {
       console.log(err)
       flash('Error doing the login... retry')
@@ -90,7 +95,7 @@ export default function LoginScreen() {
         </YStack>
 
         <XStack alignItems="center" justifyContent="flex-end" gap="$2">
-          <Switch checked={remember} onCheckedChange={setRemember} backgroundColor={remember? colors.primary: colors.light}>
+          <Switch checked={remember} onCheckedChange={setRemember} backgroundColor={remember ? colors.primary : colors.light}>
             <Switch.Thumb />
           </Switch>
           <Text>Remember me</Text>
