@@ -94,11 +94,12 @@ async def get_info_user(
     return usr  # FastAPI: Users → UserOut (from_attributes) → JSON
 
 
-@router.post("/user")
+@router.post("/user", response_model=UserOut)
 async def register_new_user(
     body: AuthBody, session: AsyncSession = Depends(database.get_session)
 ) -> JSONResponse:
     x = await user.register_user(session, body.email, body.password)
+    print(x)
     if x is None:  # already exists
         return JSONResponse({"usr": None}, status_code=500)
 
@@ -108,7 +109,7 @@ async def register_new_user(
         {
             "usr": {
                 "email": x.username,
-                "createdAt": x.dc,
+                "createdAt": x.dc.isoformat(),
                 **access,  # token, tokenExpiresIn
                 **refresh,  # refreshToken, refreshExpiresIn
             }

@@ -7,7 +7,7 @@ export default defineConfig({
             client: 'fetch',   // ← questo
             target: './src/api/generated.ts',
             override: {
-                mutator: { path: './src/api/customFetch.ts', name: 'customFetch' },
+                mutator: { path: './src/api/orvalFetch.ts', name: 'orvalFetch' },
             },
         },
     },

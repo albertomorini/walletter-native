@@ -173,7 +173,7 @@ export const getInfoUserUserGet = async (params?: GetInfoUserUserGetParams, opti
 
 
 export type registerNewUserUserPostResponse200 = {
-  data: unknown
+  data: User
   status: 200
 }
 

@@ -16,6 +16,7 @@ import GroupReference from '../components/widgets/GroupReference'
 import Sankey from '../components/widgets/Sankey'
 import TransactionSheet from '../components/TransactionSheet'
 import ProfileSheet from '../components/ProfileSheet'
+import ProfilePopover from '../components/ProfileSheet'
 
 type Nav = NativeStackNavigationProp<RootStackParamList, 'Dashboard'>
 
@@ -46,7 +47,6 @@ function WidgetCard({
 }
 
 export default function DashboardScreen() {
-  const { openTransactionSheet } = useWalletter()
   const [profileOpen, setProfileOpen] = useState(false)
   const insets = useSafeAreaInsets()
 
@@ -64,7 +64,7 @@ export default function DashboardScreen() {
         />
       </XStack>
 
-      <ScrollView contentContainerStyle={{ padding: 12, gap: 12, paddingBottom: 110 }}>
+      {/* <ScrollView contentContainerStyle={{ padding: 12, gap: 12, paddingBottom: 110 }}>
         <WidgetCard title="Last transactions" widget={{ kind: 'list', title: 'List transaction' }}>
           <ListTransactions fullscreen={false} />
         </WidgetCard>
@@ -84,7 +84,7 @@ export default function DashboardScreen() {
         <WidgetCard title="Sankey" widget={{ kind: 'sankey', title: 'Sankey' }}>
           <Sankey fullscreen={false} />
         </WidgetCard>
-      </ScrollView>
+      </ScrollView> */}
 
       {/* FAB: add a transaction */}
       <Button
@@ -99,7 +99,10 @@ export default function DashboardScreen() {
       />
 
       <TransactionSheet />
-      <ProfileSheet open={profileOpen} onOpenChange={setProfileOpen} />
+      {/* <ProfileSheet open={profileOpen} onOpenChange={setProfileOpen} /> */}
+      <ProfilePopover>
+        <Button circular  />
+      </ProfilePopover>
     </YStack>
   )
 }

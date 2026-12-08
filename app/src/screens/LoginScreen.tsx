@@ -1,12 +1,12 @@
 import React, { useState } from 'react'
-import AsyncStorage from '@react-native-async-storage/async-storage'
 import { Button, Card, Heading, Input, Paragraph, Switch, Text, XStack, YStack } from 'tamagui'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { bodyUser, doRequest } from '../api/client'
 import { useWalletter } from '../context/WalletterContext'
 import { colors } from '../theme'
-import { registerNewUserUserPost } from '../api/generated'
+import { authGetJwtAuthPost, getInfoUserUserGet, registerNewUserUserPost, registerNewUserUserPostResponse200 } from '../api/generated'
+import { User } from '../types'
+import { AuthSession, setAuth } from '../api/authStore'
 
 export default function LoginScreen() {
   const { setUser } = useWalletter()
@@ -17,27 +17,50 @@ export default function LoginScreen() {
   const [remember, setRemember] = useState(true)
   const [message, setMessage] = useState<string | null>(null)
 
+  async function get_info_user(email: string): Promise<User> {
+    const res = await getInfoUserUserGet({ useremail: email })
+
+    if (res.status !== 200) {
+      throw new Error(`Impossibile caricare l'utente (${res.status})`)
+    }
+    return res.data as User   // cast finché /user GET non ha response_model
+  }
+
+
   async function processCredentials() {
     if (!email || !password) return
-    registerNewUserUserPost({
-      email: email,
-      password: password
-    })
-    try {
-      // // login or sign up — the server returns the JWT inside usr.token
-      // const res = await doRequest(isLogin ? 'getAuth' : 'user', bodyUser(email, password))
 
-      // const json = await res.json()
-      // if (json.usr != null && json.usr.token) {
-      //   const user = { Email: email, Token: json.usr.token }
-      //   setUser(user)
-      //   if (remember) await AsyncStorage.setItem('User', JSON.stringify(user))
-      // } else {
-      //   flash('User not found')
-      // }
-    } catch (err) {
-      console.log(err)
-      flash('Error doing the login... retry')
+    if (isLogin) {
+      const loginRes = await authGetJwtAuthPost({ email, password })
+      if (loginRes.status !== 200) {
+        flash('Registrato, ma il login è fallito')
+        return
+      }
+      await setAuth(loginRes.data.usr as AuthSession)   // non setToken con cast parziale
+      const info = await get_info_user(email)
+      await setUser(info)
+      navigation.replace('Home')
+
+    } else {
+      const res = await registerNewUserUserPost({ email, password })
+
+      if (res.status !== 200) {
+        flash('Error doing the signup... retry')
+        return
+      }
+
+      // il tuo backend su /user POST non ritorna il token:
+      // quindi fai subito il login automatico
+      const loginRes = await authGetJwtAuthPost({ email, password })
+      if (loginRes.status !== 200) {
+        flash('Registrato, ma il login è fallito')
+        return
+      }
+      await setAuth(loginRes.data.usr as AuthSession)   // non setToken con cast parziale
+
+      const info = await get_info_user(email)
+      await setUser(info)
+      navigation.replace('Home')
     }
   }
 

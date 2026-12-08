@@ -15,14 +15,17 @@ export default function FullScreenScreen({ route }: { route: RouteProp<RootStack
   const { widget } = route.params
 
   return (
-    <YStack flex={1} backgroundColor="$background" padding="$3">
-      <ScrollView contentContainerStyle={{ gap: 8, paddingBottom: 40 }}>
-        {widget === 'list' && <ListTransactions fullscreen />}
-        {widget === 'calendar' && <MonthlyCalendar fullscreen />}
-        {widget === 'group' && <GroupReference fullscreen />}
-        {widget === 'sankey' && <Sankey fullscreen />}
-      </ScrollView>
-      <TransactionSheet />
-    </YStack>
+    // <YStack flex={1} backgroundColor="$background" padding="$3">
+    //   <ScrollView contentContainerStyle={{ gap: 8, paddingBottom: 40 }}>
+    //     {widget === 'list' && <ListTransactions fullscreen />}
+    //     {widget === 'calendar' && <MonthlyCalendar fullscreen />}
+    //     {widget === 'group' && <GroupReference fullscreen />}
+    //     {widget === 'sankey' && <Sankey fullscreen />}
+    //   </ScrollView>
+    //   <TransactionSheet />
+    // </YStack>
+    <>
+    hoy
+    </>
   )
 }

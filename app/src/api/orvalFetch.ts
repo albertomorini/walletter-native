@@ -1,31 +1,42 @@
 import { getServerUrl } from "../config"
+import { getToken, refreshSession } from "./authStore"
+import { ApiError } from "./client"
 
-export class ApiError extends Error {
-    constructor(public status: number, public body: string) {
-        super(`Richiesta fallita: ${status}`)
-    }
-}
+// customFetch (orvalFetch)
+let refreshInFlight: Promise<boolean> | null = null
 
-export const orvalFetch = async <T>(
-    url: string,
-    options: RequestInit
-): Promise<T> => {
+export const orvalFetch = async <T>(url: string, options: RequestInit): Promise<T> => {
     const base = await getServerUrl()
     const controller = new AbortController()
     const timeout = setTimeout(() => controller.abort(), 15000)
 
+    const headers = new Headers(options.headers)
+    const token = getToken()
+    if (token && !headers.has('Authorization')) {
+        headers.set('Authorization', `Bearer ${token}`)
+    }
+
     try {
-        console.log(
-            "aaa",
-            base, url,options
-        );
-        
-        const res = await fetch(`${base}${url}`, { //URL already added
-            ...options,
-            signal: controller.signal,
-        })
+        console.log('URL:', url)
+        console.log('Token nel fetch:', token)
+        console.log('Headers finali:', JSON.stringify(Object.fromEntries(headers.entries())))
+        let res = await fetch(`${base}${url}`, { ...options, headers, signal: controller.signal })
+
+        // 401 con token presente → prova la refresh UNA volta sola
+        if (res.status === 401 && token && !headers.has('X-Retried')) {
+            headers.set('X-Retried', '1')                       // il body va mandato di nuovo!
+            refreshInFlight ??= refreshSession().finally(() => { refreshInFlight = null })
+            const ok = await refreshInFlight
+            if (ok) {
+                const freshToken = getToken()
+                if (freshToken) headers.set('Authorization', `Bearer ${freshToken}`)
+                res = await fetch(`${base}${url}`, { ...options, headers, signal: controller.signal })
+            }
+        }
+
         if (!res.ok) throw new ApiError(res.status, await res.text())
-        return (await res.json()) as T
+        const data = res.status === 204 ? undefined : await res.json()
+        return { data, status: res.status, headers: res.headers } as T
     } finally {
         clearTimeout(timeout)
     }
