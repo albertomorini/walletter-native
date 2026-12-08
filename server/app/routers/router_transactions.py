@@ -1,6 +1,5 @@
 from typing import List
 from fastapi.responses import JSONResponse
-from turtle import getcanvas
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession

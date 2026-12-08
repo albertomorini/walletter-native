@@ -15,10 +15,10 @@
     "assetBundlePatterns": ["**/*"],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "dev.walletter.native"
+      "bundleIdentifier": "albertomorini.walletter.native"
     },
     "android": {
-      "package": "dev.walletter.native",
+      "package": "albertomorini.walletter.native",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#222428"

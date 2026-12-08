@@ -1,0 +1,18 @@
+# keeps image builds small and prevents local secrets / build artifacts
+# from leaking into the images (build context is the repo root)
+.git
+.gitignore
+.dockerignore
+**/__pycache__/
+**/*.pyc
+server/.venv/
+server/certs/
+server/config.json
+app/node_modules/
+app/.expo/
+app/dist/
+docker/.env
+*.md
+SQL.sql
+starter.sh
+.vscode/
