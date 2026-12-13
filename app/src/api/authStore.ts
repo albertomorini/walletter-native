@@ -77,3 +77,9 @@ export async function refreshSession(): Promise<boolean> {
         return false
     }
 }
+
+let loaded: Promise<void> | null = null
+export function ensureAuthLoaded(): Promise<void> {
+    loaded ??= loadAuth()
+    return loaded
+}

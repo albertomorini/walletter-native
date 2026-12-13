@@ -1,12 +1,14 @@
 import { getServerUrl } from "../config"
-import { getToken, refreshSession } from "./authStore"
+import { ensureAuthLoaded, getToken, refreshSession } from "./authStore"
 import { ApiError } from "./client"
 
 // customFetch (orvalFetch)
 let refreshInFlight: Promise<boolean> | null = null
 
+// orvalFetch, first lines:
 export const orvalFetch = async <T>(url: string, options: RequestInit): Promise<T> => {
     const base = await getServerUrl()
+    await ensureAuthLoaded()
     const controller = new AbortController()
     const timeout = setTimeout(() => controller.abort(), 15000)
 
@@ -36,7 +38,7 @@ export const orvalFetch = async <T>(url: string, options: RequestInit): Promise<
 
         if (!res.ok) throw new ApiError(res.status, await res.text())
         const data = res.status === 204 ? undefined : await res.json()
-        return { data, status: res.status, headers: res.headers } as T
+        return { data, status: res.status, headers: res.headers , ok : res.ok} as T
     } finally {
         clearTimeout(timeout)
     }

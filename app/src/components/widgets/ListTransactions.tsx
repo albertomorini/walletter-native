@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Button, Text, XStack, YStack } from 'tamagui'
 import { Ionicons } from '@expo/vector-icons'
 import dayjs from 'dayjs'
@@ -6,16 +6,22 @@ import dayjs from 'dayjs'
 import { useWalletter } from '../../context/WalletterContext'
 import { colors } from '../../theme'
 import ListItem from './ListItem'
+import { movementsGetMovementsGet } from '../../api/generated'
 
 export default function ListTransactions({ fullscreen = false }: { fullscreen?: boolean }) {
-  const { AllTransactions } = useWalletter()
-  const [monthSelected, setMonthSelected] = useState(dayjs().format('MM'))
 
-  const filtered = AllTransactions.filter((s) => dayjs(s.Date).format('MM') === monthSelected)
-  const earning = filtered.reduce(
-    (sum, a) => sum + parseFloat(String(a.Amount)) * (a.IsOutcome ? -1 : 1),
-    0
-  )
+  const [listTransactions, setListTransactions] = useState([]);
+
+
+  async function get_all_transactions() {
+    // let dummy = await movementsGetMovementsGet(); // ENV
+
+  }
+
+  useEffect(() => {
+
+  }, [])
+
 
   return (
     <YStack gap="$2">

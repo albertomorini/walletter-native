@@ -32,19 +32,14 @@ async def evs_merge(
 
 @protected.get("/env/{id}", response_model=EnvOut)
 async def env_get(
-    id: int,
+    id: int | None = None,
     session: AsyncSession = Depends(database.get_session),
 ):
-    return await get_env(session,id)
+    if(id is None):
+        return await get_env(session)
+    else:
+        return await get_env(session,id)
     
-
-@protected.get("/envs", response_model=list[EnvOut])
-async def env_get(
-    session: AsyncSession = Depends(database.get_session),
-):
-    return await get_env(session)
-
-
 
 @protected.delete("/env/{id}", status_code=204)
 async def env_delete(
@@ -61,5 +56,5 @@ async def env_delete(
         )
     if not deleted:
         raise HTTPException(status_code=404, detail="env not found")
-    return JSONResponse({"deleted": 1, "ex_title": xx.title}, status_code=200)
+    return JSONResponse({"deleted": 1, "ex_title": xx.title}, status_code=204)
 

@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { ScrollView } from 'react-native'
-import { Button, Card, Text, XStack, YStack } from 'tamagui'
+import { Button, Card, Select, SelectGroupFrame, Text, XStack, YStack } from 'tamagui'
 import { Ionicons } from '@expo/vector-icons'
 import { useNavigation } from '@react-navigation/native'
 import { NativeStackNavigationProp } from '@react-navigation/native-stack'
@@ -17,6 +17,7 @@ import Sankey from '../components/widgets/Sankey'
 import TransactionSheet from '../components/TransactionSheet'
 import ProfileSheet from '../components/ProfileSheet'
 import ProfilePopover from '../components/ProfileSheet'
+import EnvironmentSelector from '../components/EnvironmentsSelector'
 
 type Nav = NativeStackNavigationProp<RootStackParamList, 'Dashboard'>
 
@@ -47,7 +48,6 @@ function WidgetCard({
 }
 
 export default function DashboardScreen() {
-  const [profileOpen, setProfileOpen] = useState(false)
   const insets = useSafeAreaInsets()
 
   return (
@@ -57,33 +57,34 @@ export default function DashboardScreen() {
         <Text color="#fff" fontSize="$8" fontWeight="bold">
           Walletter
         </Text>
+        <EnvironmentSelector />
 
         <ProfilePopover>
-          <Button circular  />
+          <Button circular />
         </ProfilePopover>
       </XStack>
 
-      {/* <ScrollView contentContainerStyle={{ padding: 12, gap: 12, paddingBottom: 110 }}>
-        <WidgetCard title="Last transactions" widget={{ kind: 'list', title: 'List transaction' }}>
-          <ListTransactions fullscreen={false} />
-        </WidgetCard>
+      {/* <SCROLLVIEW CONTENTCONTAINERSTYLE={{ PADDING: 12, GAP: 12, PADDINGBOTTOM: 110 }}>
+        <WIDGETCARD TITLE="LAST TRANSACTIONS" WIDGET={{ KIND: 'LIST', TITLE: 'LIST TRANSACTION' }}>
+          <LISTTRANSACTIONS FULLSCREEN={FALSE} />
+        </WIDGETCARD>
 
-        <WidgetCard title="Monthly calendar" widget={{ kind: 'calendar', title: 'Monthly calendar' }}>
-          <MonthlyCalendar fullscreen={false} />
-        </WidgetCard>
+        <WIDGETCARD TITLE="MONTHLY CALENDAR" WIDGET={{ KIND: 'CALENDAR', TITLE: 'MONTHLY CALENDAR' }}>
+          <MONTHLYCALENDAR FULLSCREEN={FALSE} />
+        </WIDGETCARD>
 
-        <WidgetCard title="Monthly recap">
-          <MonthlyRecap />
-        </WidgetCard>
+        <WIDGETCARD TITLE="MONTHLY RECAP">
+          <MONTHLYRECAP />
+        </WIDGETCARD>
 
-        <WidgetCard title="Group reference" widget={{ kind: 'group', title: 'Group reference' }}>
-          <GroupReference fullscreen={false} />
-        </WidgetCard>
+        <WIDGETCARD TITLE="GROUP REFERENCE" WIDGET={{ KIND: 'GROUP', TITLE: 'GROUP REFERENCE' }}>
+          <GROUPREFERENCE FULLSCREEN={FALSE} />
+        </WIDGETCARD>
 
-        <WidgetCard title="Sankey" widget={{ kind: 'sankey', title: 'Sankey' }}>
-          <Sankey fullscreen={false} />
-        </WidgetCard>
-      </ScrollView> */}
+        <WIDGETCARD TITLE="SANKEY" WIDGET={{ KIND: 'SANKEY', TITLE: 'SANKEY' }}>
+          <SANKEY FULLSCREEN={FALSE} />
+        </WIDGETCARD>
+      </SCROLLVIEW> */}
 
       {/* FAB: add a transaction */}
       <Button

@@ -652,7 +652,7 @@ export type envGetEnvIdGetResponseError = (envGetEnvIdGetResponse422) & {
 
 export type envGetEnvIdGetResponse = (envGetEnvIdGetResponseSuccess | envGetEnvIdGetResponseError)
 
-export const getEnvGetEnvIdGetUrl = (id: number,) => {
+export const getEnvGetEnvIdGetUrl = (id: number | null,) => {
 
 
 
@@ -663,7 +663,7 @@ export const getEnvGetEnvIdGetUrl = (id: number,) => {
 /**
  * @summary Env Get
  */
-export const envGetEnvIdGet = async (id: number, options?: Parameters<typeof orvalFetch>[1]): Promise<envGetEnvIdGetResponse> => {
+export const envGetEnvIdGet = async (id: number | null, options?: Parameters<typeof orvalFetch>[1]): Promise<envGetEnvIdGetResponse> => {
 
   return orvalFetch<envGetEnvIdGetResponse>(getEnvGetEnvIdGetUrl(id),
   {
@@ -712,42 +712,6 @@ export const envDeleteEnvIdDelete = async (id: number, options?: Parameters<type
   {
     ...options,
     method: 'DELETE'
-
-
-  }
-);}
-
-
-
-export type envGetEnvsGetResponse200 = {
-  data: EnvOut[]
-  status: 200
-}
-
-export type envGetEnvsGetResponseSuccess = (envGetEnvsGetResponse200) & {
-  headers: Headers;
-};
-;
-
-export type envGetEnvsGetResponse = (envGetEnvsGetResponseSuccess)
-
-export const getEnvGetEnvsGetUrl = () => {
-
-
-
-
-  return `/envs`
-}
-
-/**
- * @summary Env Get
- */
-export const envGetEnvsGet = async ( options?: Parameters<typeof orvalFetch>[1]): Promise<envGetEnvsGetResponse> => {
-
-  return orvalFetch<envGetEnvsGetResponse>(getEnvGetEnvsGetUrl(),
-  {
-    ...options,
-    method: 'GET'
 
 
   }

@@ -21,6 +21,7 @@ export default defineConfig({
 Create the module orvalFetch
 
 ```sh
+npx orval # without params to take the confi
 npx orval --input http://10.0.0.3:12349/openapi.json --output src/api/generated.ts
 ```
 To generate classes and objects from PostgreSQL 
