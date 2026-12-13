@@ -57,11 +57,10 @@ export default function DashboardScreen() {
         <Text color="#fff" fontSize="$8" fontWeight="bold">
           Walletter
         </Text>
-        <Button
-          chromeless
-          icon={<Ionicons name="person-circle" size={30} color="#fff" />}
-          onPress={() => setProfileOpen(true)}
-        />
+
+        <ProfilePopover>
+          <Button circular  />
+        </ProfilePopover>
       </XStack>
 
       {/* <ScrollView contentContainerStyle={{ padding: 12, gap: 12, paddingBottom: 110 }}>
@@ -100,9 +99,7 @@ export default function DashboardScreen() {
 
       <TransactionSheet />
       {/* <ProfileSheet open={profileOpen} onOpenChange={setProfileOpen} /> */}
-      <ProfilePopover>
-        <Button circular  />
-      </ProfilePopover>
+
     </YStack>
   )
 }

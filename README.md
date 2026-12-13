@@ -57,6 +57,17 @@ echo ">>> fatto: models_db.py pronto"
 ```
 
 
+## PostgreSQL via Podman
+
+sudo podman run -d --name postgres \
+  -e POSTGRES_USER=alby \
+  -e POSTGRES_PASSWORD=  \
+  -e POSTGRES_DB=mydb \
+  -p 5432:5432 \
+  -v pgdata:/var/lib/postgresql/data \
+   docker.io/library/postgres:16
+
+--------------------
 # Walletter — native edition
 
 Duplicate of [walletter](../walletter), without Ionic: the app is **React Native (Expo) styled with Tamagui**, and the server is **Python FastAPI + PostgreSQL with JWT auth**.
