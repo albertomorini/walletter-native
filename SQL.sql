@@ -1,4 +1,4 @@
-CREATE TABLE "public"."categories" ( 
+CREATE TABLE "public"."categories" (
   "id" INTEGER NOT NULL,
   "title" VARCHAR(200) NULL,
   "dc" TIMESTAMP NULL,
@@ -8,13 +8,13 @@ CREATE TABLE "public"."categories" (
   "env_id" INTEGER NOT NULL DEFAULT 0 ,
   CONSTRAINT "categories_pkey" PRIMARY KEY ("id")
 );
-CREATE TABLE "public"."envs" ( 
+CREATE TABLE "public"."envs" (
   "id" INTEGER NOT NULL,
   "name" VARCHAR(100) NULL,
   "owner_id" INTEGER NULL,
   CONSTRAINT "pk_id" PRIMARY KEY ("id")
 );
-CREATE TABLE "public"."movements" ( 
+CREATE TABLE "public"."movements" (
   "id" INTEGER NOT NULL,
   "owner_id" INTEGER NOT NULL,
   "amount" NUMERIC(12,2) NOT NULL,
@@ -28,7 +28,7 @@ CREATE TABLE "public"."movements" (
   "title" VARCHAR(250) NULL,
   CONSTRAINT "movements_pkey" PRIMARY KEY ("id")
 );
-CREATE TABLE "public"."users" ( 
+CREATE TABLE "public"."users" (
   "id" INTEGER NOT NULL,
   "username" VARCHAR(100) NULL,
   "password" VARCHAR(512) NULL,
@@ -42,3 +42,7 @@ ALTER TABLE "public"."movements" ADD CONSTRAINT "fk_uc" FOREIGN KEY ("uc") REFER
 ALTER TABLE "public"."movements" ADD CONSTRAINT "fk_um" FOREIGN KEY ("um") REFERENCES "public"."users" ("id") ON DELETE NO ACTION ON UPDATE CASCADE;
 ALTER TABLE "public"."movements" ADD CONSTRAINT "movements_category_id_fkey" FOREIGN KEY ("category_id") REFERENCES "public"."categories" ("id") ON DELETE NO ACTION ON UPDATE NO ACTION;
 ALTER TABLE "public"."movements" ADD CONSTRAINT "movements_owner_id_fkey" FOREIGN KEY ("owner_id") REFERENCES "public"."users" ("id") ON DELETE NO ACTION ON UPDATE NO ACTION;
+
+;
+ALTER TABLE users
+  ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY;
