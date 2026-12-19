@@ -32,10 +32,16 @@ export default function LoginScreen() {
 
     if (isLogin) {
       const loginRes = await authGetJwtAuthPost({ email, password })
-      if (loginRes.status !== 200) {
+
+
+      if (loginRes.status === 401) {
         flash('Registrato, ma il login è fallito')
         return
+      } else if (!loginRes.ok) {
+        flash("Utente non registrato")
+        return
       }
+
       await setAuth(loginRes.data.usr as AuthSession)   // non setToken con cast parziale
       const info = await get_info_user(email)
       await setUser(info)

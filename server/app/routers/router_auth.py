@@ -27,7 +27,9 @@ async def auth_get_jwt(
     ok = x is not None and await asyncio.to_thread(
         security.verify_password, body.password, x.password
     )
-    if not ok:
+    if x is not None and not ok: ## user ok, psw ko -> 401
+        return JSONResponse({"usr":None}, status_code=401) 
+    elif not ok: ## other cases if not ok 404
         return JSONResponse({"usr": None}, status_code=404)
 
     access = security.create_access_token(x.username)

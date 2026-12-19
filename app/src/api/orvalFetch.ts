@@ -19,9 +19,7 @@ export const orvalFetch = async <T>(url: string, options: RequestInit): Promise<
     }
 
     try {
-        console.log('URL:', url)
-        console.log('Token nel fetch:', token)
-        console.log('Headers finali:', JSON.stringify(Object.fromEntries(headers.entries())))
+        // console.log('Headers finali:', JSON.stringify(Object.fromEntries(headers.entries())))
         let res = await fetch(`${base}${url}`, { ...options, headers, signal: controller.signal })
 
         // 401 con token presente → prova la refresh UNA volta sola
@@ -35,8 +33,8 @@ export const orvalFetch = async <T>(url: string, options: RequestInit): Promise<
                 res = await fetch(`${base}${url}`, { ...options, headers, signal: controller.signal })
             }
         }
-
-        if (!res.ok) throw new ApiError(res.status, await res.text())
+        //if error return to the caller function
+        // // if (!res.ok) throw new ApiError(res.status, await res.text())
         const data = res.status === 204 ? undefined : await res.json()
         return { data, status: res.status, headers: res.headers , ok : res.ok} as T
     } finally {
