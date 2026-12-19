@@ -94,6 +94,10 @@ export type MovementsGetMovementsGetParams = {
   env_id: number;
 };
 
+export type EnvListEnvsGetParams = {
+  user_id: number;
+};
+
 export type HealthHealthGet200 = { [key: string]: unknown };
 
 const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
@@ -628,6 +632,56 @@ export const evsMergeEnvPost = async (envBody: EnvBody, options?: Parameters<typ
   {
     ...options,
     ...jsonRequestOptions('POST', envBody, options?.headers)
+  }
+);}
+
+
+
+export type envListEnvsGetResponse200 = {
+  data: EnvOut[]
+  status: 200
+}
+
+export type envListEnvsGetResponse422 = {
+  data: HTTPValidationError
+  status: 422
+}
+
+export type envListEnvsGetResponseSuccess = (envListEnvsGetResponse200) & {
+  headers: Headers;
+};
+export type envListEnvsGetResponseError = (envListEnvsGetResponse422) & {
+  headers: Headers;
+};
+
+export type envListEnvsGetResponse = (envListEnvsGetResponseSuccess | envListEnvsGetResponseError)
+
+export const getEnvListEnvsGetUrl = (params: EnvListEnvsGetParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/envs?${stringifiedParams}` : `/envs`
+}
+
+/**
+ * @summary Env List
+ */
+export const envListEnvsGet = async (params: EnvListEnvsGetParams, options?: Parameters<typeof orvalFetch>[1]): Promise<envListEnvsGetResponse> => {
+
+  return orvalFetch<envListEnvsGetResponse>(getEnvListEnvsGetUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
   }
 );}
 

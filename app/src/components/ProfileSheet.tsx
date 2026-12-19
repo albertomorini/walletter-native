@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { Button, Popover, Text, YStack } from 'tamagui'
 
 import { clearAuth } from '../api/authStore'
@@ -13,6 +13,14 @@ export default function ProfilePopover({ children }: { children?: React.ReactNod
     setUser(null)          // context pulito (provider rimuove da AsyncStorage)
     // se usi navigation: navigation.navigate('Login')
   }
+
+
+  useEffect(() => {
+    console.log(
+      User
+    );
+
+  }, [])
 
   return (
     <Popover placement="bottom" size="$5">
@@ -31,7 +39,7 @@ export default function ProfilePopover({ children }: { children?: React.ReactNod
         <Popover.Arrow borderWidth={1} borderColor="$borderColor" />
 
         <Text fontSize="$6" fontWeight="bold">
-          {User?.Email ?? 'Ospite'}
+          {User?.username ?? 'Ospite'}
         </Text>
 
         <YStack gap="$2" minWidth={220}>

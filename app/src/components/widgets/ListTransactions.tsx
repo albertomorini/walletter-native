@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from 'react'
+import React, { useContext, useEffect, useState } from 'react'
 import { Button, Text, XStack, YStack } from 'tamagui'
 import { Ionicons } from '@expo/vector-icons'
 import dayjs from 'dayjs'
 
-import { useWalletter } from '../../context/WalletterContext'
+import { useWalletter, WalletterProvider } from '../../context/WalletterContext'
 import { colors } from '../../theme'
 import ListItem from './ListItem'
 import { movementsGetMovementsGet } from '../../api/generated'
@@ -11,16 +11,24 @@ import { movementsGetMovementsGet } from '../../api/generated'
 export default function ListTransactions({ fullscreen = false }: { fullscreen?: boolean }) {
 
   const [listTransactions, setListTransactions] = useState([]);
+  const ctx = useWalletter()
 
-
-  async function get_all_transactions() {
-    // let dummy = await movementsGetMovementsGet(); // ENV
+  async function get_all_transactions(env_id: number) {
+    let dummy = await movementsGetMovementsGet({env_id:env_id}) // ENV
 
   }
 
   useEffect(() => {
 
-  }, [])
+    if (ctx?.EnvSelected != null) {
+      get_all_transactions(
+        ctx.EnvSelected, ctx?.User?.id
+      );
+    } else {
+      //TODO: flash
+    }
+
+  }, [ctx.EnvSelected])
 
 
   return (
@@ -61,7 +69,7 @@ export default function ListTransactions({ fullscreen = false }: { fullscreen?: 
         <XStack width={76} />
       </XStack>
 
-      {filtered.map((s, index) => {
+      {listTransactions.map((s, index) => {
         if (!fullscreen && index >= 5) return null // preview: only the last 5
         return <ListItem key={'itemTransaction' + index} sTransaction={s} />
       })}
@@ -74,9 +82,9 @@ export default function ListTransactions({ fullscreen = false }: { fullscreen?: 
           </Text>
         </XStack>
         <XStack flex={2}>
-          <Text fontWeight="bold" color={earning > 0 ? colors.success : colors.danger}>
+          {/* <Text fontWeight="bold" color={earning > 0 ? colors.success : colors.danger}>
             €{earning.toFixed(2)}
-          </Text>
+          </Text> */}
         </XStack>
       </XStack>
     </YStack>

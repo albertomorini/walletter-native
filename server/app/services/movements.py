@@ -49,8 +49,8 @@ async def get_movement(session: AsyncSession, mov_id: int) -> Movements | None:
 async def get_movements(session: AsyncSession, env_id: int) -> list[Movements]:
     res = await session.execute(
         select(Movements)
-        .where(Movements.env_id == env_id)
-        .order_by(Movements.dtm.desc())
+        .where(Movements.id_env == env_id)
+        .order_by(Movements.dm.desc())
     )
     return list(res.scalars().all())  # category arriva via relationship lazy="selectin"
 

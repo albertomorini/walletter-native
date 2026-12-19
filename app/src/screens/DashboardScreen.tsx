@@ -1,23 +1,16 @@
-import React, { useState } from 'react'
-import { ScrollView } from 'react-native'
-import { Button, Card, Select, SelectGroupFrame, Text, XStack, YStack } from 'tamagui'
+import React from 'react'
+import { Button, Card, Text, XStack, YStack } from 'tamagui'
 import { Ionicons } from '@expo/vector-icons'
 import { useNavigation } from '@react-navigation/native'
 import { NativeStackNavigationProp } from '@react-navigation/native-stack'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import type { RootStackParamList, WidgetKind } from '../navigation/AppNavigator'
-import { useWalletter } from '../context/WalletterContext'
 import { colors } from '../theme'
-import ListTransactions from '../components/widgets/ListTransactions'
-import MonthlyCalendar from '../components/widgets/MonthlyCalendar'
-import MonthlyRecap from '../components/widgets/MonthlyRecap'
-import GroupReference from '../components/widgets/GroupReference'
-import Sankey from '../components/widgets/Sankey'
 import TransactionSheet from '../components/TransactionSheet'
-import ProfileSheet from '../components/ProfileSheet'
 import ProfilePopover from '../components/ProfileSheet'
 import EnvironmentSelector from '../components/EnvironmentsSelector'
+import ListTransactions from '../components/widgets/ListTransactions'
 
 type Nav = NativeStackNavigationProp<RootStackParamList, 'Dashboard'>
 
@@ -57,17 +50,22 @@ export default function DashboardScreen() {
         <Text color="#fff" fontSize="$8" fontWeight="bold">
           Walletter
         </Text>
-        <EnvironmentSelector />
+        <XStack alignItems="center" gap="$2">
+          <EnvironmentSelector />
 
-        <ProfilePopover>
-          <Button circular />
-        </ProfilePopover>
+          <ProfilePopover>
+            <Button circular icon={<Ionicons name="person" size={25} color="#86a190" />} />
+          </ProfilePopover>
+        </XStack>
       </XStack>
 
+      <WidgetCard
+        title='Last transactions' widget={{ "kind": "list", title: "List" }}
+      // TITLE="LAST TRANSACTIONS" WIDGET={{ KIND: 'LIST', TITLE: 'LIST TRANSACTION' }}
+      >
+        <ListTransactions fullscreen={false} />
+      </WidgetCard>
       {/* <SCROLLVIEW CONTENTCONTAINERSTYLE={{ PADDING: 12, GAP: 12, PADDINGBOTTOM: 110 }}>
-        <WIDGETCARD TITLE="LAST TRANSACTIONS" WIDGET={{ KIND: 'LIST', TITLE: 'LIST TRANSACTION' }}>
-          <LISTTRANSACTIONS FULLSCREEN={FALSE} />
-        </WIDGETCARD>
 
         <WIDGETCARD TITLE="MONTHLY CALENDAR" WIDGET={{ KIND: 'CALENDAR', TITLE: 'MONTHLY CALENDAR' }}>
           <MONTHLYCALENDAR FULLSCREEN={FALSE} />

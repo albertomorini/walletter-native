@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")"
 
-DB_URL="postgresql+psycopg://alberto:Atlante1999%21@localhost:5432/walletter"
+DB_URL="postgresql+psycopg://alby:Atlante00@localhost:5432/walletter"
 
 # 1. venv se non esiste
 if [ ! -d .venv ]; then

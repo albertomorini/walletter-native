@@ -29,16 +29,19 @@ async def evs_merge(
         raise HTTPException(status_code=404, detail="Environment indicated, not found")
     return cat
 
+@protected.get("/envs", response_model=list[EnvOut])
+async def env_list(
+    user_id: int,
+    session: AsyncSession = Depends(database.get_session)
+):
+    return await get_env(session, user_id=user_id)
 
 @protected.get("/env/{id}", response_model=EnvOut)
 async def env_get(
     id: int | None = None,
     session: AsyncSession = Depends(database.get_session),
 ):
-    if(id is None):
-        return await get_env(session)
-    else:
-        return await get_env(session,id)
+    return await get_env(session,id)
     
 
 @protected.delete("/env/{id}", status_code=204)
