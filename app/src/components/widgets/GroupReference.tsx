@@ -11,8 +11,8 @@ export default function GroupReference({ fullscreen = false }: { fullscreen?: bo
   const ranking = useMemo(() => {
     const grouped: Record<string, number> = {}
     AllTransactions.forEach((s) => {
-      if (isNaN(grouped[s.Reference])) grouped[s.Reference] = 0
-      grouped[s.Reference] += s.IsOutcome ? -parseFloat(String(s.Amount)) : parseFloat(String(s.Amount))
+      if (isNaN(grouped[s.Title])) grouped[s.Title] = 0
+      grouped[s.Title] += s.IsOutcome ? -parseFloat(String(s.Amount)) : parseFloat(String(s.Amount))
     })
     // biggest absolute amount first
     return Object.keys(grouped)
@@ -25,7 +25,7 @@ export default function GroupReference({ fullscreen = false }: { fullscreen?: bo
       <XStack padding="$1">
         <XStack flex={1}>
           <Text fontWeight="bold" fontSize="$5">
-            Reference
+            Title
           </Text>
         </XStack>
         <XStack flex={1}>

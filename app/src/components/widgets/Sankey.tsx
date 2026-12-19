@@ -12,8 +12,8 @@ export default function Sankey({ fullscreen = false }: { fullscreen?: boolean })
   const option = useMemo(() => {
     const grouped: Record<string, number> = { Earning: 0, Saving: 0 }
     AllTransactions.forEach((s) => {
-      if (isNaN(grouped[s.Reference])) grouped[s.Reference] = 0
-      grouped[s.Reference] += s.IsOutcome ? -parseFloat(String(s.Amount)) : parseFloat(String(s.Amount))
+      if (isNaN(grouped[s.Title])) grouped[s.Title] = 0
+      grouped[s.Title] += s.IsOutcome ? -parseFloat(String(s.Amount)) : parseFloat(String(s.Amount))
     })
 
     const data = Object.keys(grouped).map((s) => ({ name: s }))

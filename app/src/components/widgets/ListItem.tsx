@@ -5,13 +5,14 @@ import { Ionicons } from '@expo/vector-icons'
 import dayjs from 'dayjs'
 
 import { doRequest } from '../../api/client'
+import { getToken } from '../../api/authStore'
 import { useWalletter } from '../../context/WalletterContext'
 import { colors } from '../../theme'
 import { Transaction } from '../../types'
 
 // One transaction row (the old sliding item now has explicit edit/delete buttons)
 export default function ListItem({ sTransaction }: { sTransaction: Transaction }) {
-  const { User, loadAllTransactions, openTransactionSheet } = useWalletter()
+  const { loadAllTransactions, openTransactionSheet } = useWalletter()
 
   function deleteTransaction() {
     Alert.alert('Delete transaction', 'Confirm the deletion?', [
@@ -21,7 +22,10 @@ export default function ListItem({ sTransaction }: { sTransaction: Transaction }
         style: 'destructive',
         onPress: async () => {
           try {
-            await doRequest('deleteTransaction', { idTransaction: sTransaction._id }, User?.Token)
+            await doRequest('deleteTransaction', { idTransaction: sTransaction._id }, { 
+              method: 'POST',
+              token: getToken() 
+            })
             await loadAllTransactions()
           } catch (err) {
             console.log(err)
@@ -42,7 +46,7 @@ export default function ListItem({ sTransaction }: { sTransaction: Transaction }
         </Text>
       </XStack>
       <XStack flex={1}>
-        <Text color="#fff">{sTransaction.Reference}</Text>
+        <Text color="#fff">{sTransaction.Title}</Text>
       </XStack>
       <XStack flex={1}>
         <Text color="#fff">{dayjs(sTransaction.Date).format('DD/MM/YYYY')}</Text>

@@ -6,6 +6,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import type { RootStackParamList, WidgetKind } from '../navigation/AppNavigator'
+import { useWalletter } from '../context/WalletterContext'
 import { colors } from '../theme'
 import TransactionSheet from '../components/TransactionSheet'
 import ProfilePopover from '../components/ProfileSheet'
@@ -42,8 +43,10 @@ function WidgetCard({
 
 export default function DashboardScreen() {
   const insets = useSafeAreaInsets()
+  const { openTransactionSheet } = useWalletter()
 
   return (
+    <>
     <YStack flex={1} backgroundColor="$background" paddingTop={insets.top}>
       {/* header */}
       <XStack backgroundColor={colors.dark} padding="$3" alignItems="center" justifyContent="space-between">
@@ -96,9 +99,12 @@ export default function DashboardScreen() {
         onPress={() => openTransactionSheet(null)}
       />
 
-      <TransactionSheet />
       {/* <ProfileSheet open={profileOpen} onOpenChange={setProfileOpen} /> */}
 
     </YStack>
+
+    {/* Global transaction sheet — rendered at root level so the modal portals correctly */}
+    <TransactionSheet />
+    </>
   )
 }

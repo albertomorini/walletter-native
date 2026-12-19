@@ -1,35 +1,31 @@
-import React, { useContext, useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Button, Text, XStack, YStack } from 'tamagui'
 import { Ionicons } from '@expo/vector-icons'
 import dayjs from 'dayjs'
 
-import { useWalletter, WalletterProvider } from '../../context/WalletterContext'
+import { useWalletter } from '../../context/WalletterContext'
 import { colors } from '../../theme'
 import ListItem from './ListItem'
-import { movementsGetMovementsGet } from '../../api/generated'
 
 export default function ListTransactions({ fullscreen = false }: { fullscreen?: boolean }) {
-
-  const [listTransactions, setListTransactions] = useState([]);
-  const ctx = useWalletter()
-
-  async function get_all_transactions(env_id: number) {
-    let dummy = await movementsGetMovementsGet({env_id:env_id}) // ENV
-
-  }
+  const { transactions, EnvSelected, loadAllTransactions } = useWalletter()
+  const [monthSelected, setMonthSelected] = useState(dayjs().format('MM'))
 
   useEffect(() => {
-
-    if (ctx?.EnvSelected != null) {
-      get_all_transactions(
-        ctx.EnvSelected, ctx?.User?.id
-      );
-    } else {
-      //TODO: flash
+    if (EnvSelected != null) {
+      loadAllTransactions()
     }
+  }, [EnvSelected])
 
-  }, [ctx.EnvSelected])
+  // Filter transactions by selected month (when in fullscreen mode)
+  const filteredTransactions = fullscreen
+    ? transactions.filter((t) => dayjs(t.Date).format('MM') === monthSelected)
+    : transactions
 
+  // Calculate earning for the filtered set
+  const earning = filteredTransactions.reduce((acc, t) => {
+    return acc + (t.IsOutcome ? -t.Amount : t.Amount)
+  }, 0)
 
   return (
     <YStack gap="$2">
@@ -61,7 +57,7 @@ export default function ListTransactions({ fullscreen = false }: { fullscreen?: 
           <Text fontWeight="bold">AMOUNT</Text>
         </XStack>
         <XStack flex={1}>
-          <Text fontWeight="bold">REFERENCE</Text>
+          <Text fontWeight="bold">TITLE</Text>
         </XStack>
         <XStack flex={1}>
           <Text fontWeight="bold">DATE</Text>
@@ -69,7 +65,7 @@ export default function ListTransactions({ fullscreen = false }: { fullscreen?: 
         <XStack width={76} />
       </XStack>
 
-      {listTransactions.map((s, index) => {
+      {filteredTransactions.map((s, index) => {
         if (!fullscreen && index >= 5) return null // preview: only the last 5
         return <ListItem key={'itemTransaction' + index} sTransaction={s} />
       })}
@@ -82,9 +78,9 @@ export default function ListTransactions({ fullscreen = false }: { fullscreen?: 
           </Text>
         </XStack>
         <XStack flex={2}>
-          {/* <Text fontWeight="bold" color={earning > 0 ? colors.success : colors.danger}>
+          <Text fontWeight="bold" color={earning >= 0 ? colors.success : colors.danger}>
             €{earning.toFixed(2)}
-          </Text> */}
+          </Text>
         </XStack>
       </XStack>
     </YStack>

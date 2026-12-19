@@ -1,181 +1,333 @@
 import React, { useEffect, useState } from 'react'
-import { ScrollView } from 'react-native'
-import { Button, Input, Paragraph, Sheet, Text, XStack, YStack } from 'tamagui'
+import { Platform } from 'react-native'
+import { Button, Input, Paragraph, Sheet, XStack, YStack } from 'tamagui'
 import DateTimePicker from '@react-native-community/datetimepicker'
 import { Ionicons } from '@expo/vector-icons'
 import dayjs from 'dayjs'
 
-import { doRequest } from '../api/client'
 import { useWalletter } from '../context/WalletterContext'
 import { colors } from '../theme'
+import {
+  movementMergeMovementPost,
+  categoriesListCategoryGet,
+  CategoryOut,
+} from '../api/generated'
+import SearchSelect from './SearchSelect'
+import type { SearchSelectOption } from './SearchSelect'
 
-// Add/edit a transaction (the old TransactionModal, as a Tamagui Sheet)
+interface TransactionForm {
+  amount: string
+  date: Date
+  isOutcome: boolean
+  title: string
+  categoryId: number | null
+}
+
+const emptyForm: TransactionForm = {
+  amount: '',
+  date: new Date(),
+  isOutcome: true,
+  title: '',
+  categoryId: null,
+}
+
+type CategoryOption = SearchSelectOption & { category: CategoryOut }
+
+// Add/edit a transaction — global modal driven by WalletterContext.
+// Any component can open it via: const { openTransactionSheet } = useWalletter()
+//   openTransactionSheet(null)           → add new
+//   openTransactionSheet(transaction)    → edit existing
 export default function TransactionSheet() {
-  const { sheetOpen, setSheetOpen, editing, User, loadAllTransactions } = useWalletter()
+  const {
+    User,
+    EnvSelected,
+    transactionSheetOpen,
+    editingTransaction,
+    closeTransactionSheet,
+    loadAllTransactions,
+    transactions,
+  } = useWalletter()
 
-  const [amount, setAmount] = useState('')
-  const [date, setDate] = useState<Date>(new Date())
+  // Form state (unified)
+  const [form, setForm] = useState<TransactionForm>(emptyForm)
   const [showPicker, setShowPicker] = useState(false)
-  const [isOutcome, setIsOutcome] = useState(true) // false => income
-  const [reference, setReference] = useState('')
-  const [existingReferences, setExistingReferences] = useState<string[]>([])
-  const [results, setResults] = useState<string[]>([])
+  const [saving, setSaving] = useState(false)
 
+  // Categories for the select
+  const [categories, setCategories] = useState<CategoryOut[]>([])
+
+  const editing = editingTransaction != null
+
+  // Populate form when opening for edit, reset when opening for new
   useEffect(() => {
-    if (!sheetOpen) return
-    if (editing) {
-      setAmount(String(editing.Amount))
-      setDate(dayjs(editing.Date).toDate())
-      setIsOutcome(editing.IsOutcome)
-      setReference(editing.Reference)
+    if (!transactionSheetOpen) return
+
+    if (editingTransaction) {
+      setForm({
+        amount: String(editingTransaction.Amount),
+        date: dayjs(editingTransaction.Date).toDate(),
+        isOutcome: editingTransaction.IsOutcome,
+        title: editingTransaction.Title,
+        categoryId: editingTransaction.CategoryId,
+      })
     } else {
-      setAmount('')
-      setDate(new Date())
-      setIsOutcome(true)
-      setReference('')
+      setForm(emptyForm)
     }
-    getExistingReferences()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sheetOpen, editing])
+    setShowPicker(false)
+    loadCategories()
+  }, [transactionSheetOpen, editingTransaction])
 
-  async function getExistingReferences() {
+  async function loadCategories() {
     try {
-      const res = await doRequest('getExistingReferences', {}, User?.Token)
-      const json = await res.json()
-      const refs: string[] = json.singleReferences ?? []
-      setExistingReferences(refs)
-      setResults(refs)
+      const res = await categoriesListCategoryGet()
+      if (res.status === 200 && Array.isArray(res.data)) {
+        setCategories(res.data)
+      }
     } catch (err) {
-      console.log(err)
+      console.log('loadCategories error:', err)
     }
   }
 
-  function searchReferences(query: string) {
-    const found = existingReferences.filter((s) => s.toLowerCase().includes(query.toLowerCase()))
-    if (found.length === 0 && query) found.push(query) // allow creating a new reference
-    setResults(found)
-  }
+  // Unique titles from past transactions, for the select
+  const allTitles = [...new Set(transactions.map((t) => t.Title).filter(Boolean))]
+
+  const selectedCategory = categories.find((c) => c.id === form.categoryId) ?? null
+
+  const categoryOptions: CategoryOption[] = categories.map((c, i) => ({
+    label: c.title ?? '',
+    value: c.id ?? i,
+    category: c,
+  }))
+
+  const titleOptions: SearchSelectOption[] = allTitles.map((t) => ({
+    label: t,
+    value: t,
+  }))
 
   async function save() {
-    const amt = parseFloat(amount)
-    if (!amt || !reference || !User) return
+    if (!form.amount || isNaN(parseFloat(form.amount))) return
+    if (EnvSelected == null || User == null) return
+    if (form.categoryId == null) return
+
+    setSaving(true)
     try {
-      await doRequest(
-        'transaction',
-        {
-          Amount: amt,
-          Date: dayjs(date).format('YYYY-MM-DD'),
-          IsOutcome: isOutcome,
-          Reference: reference,
-          id: editing?._id ?? null,
-        },
-        User.Token
-      )
-      await loadAllTransactions()
-      setSheetOpen(false)
+      const body = {
+        id: editingTransaction ? parseInt(editingTransaction._id) : null,
+        owner_id: User.id ?? 0,
+        amount: parseFloat(form.amount),
+        date: dayjs(form.date).format('YYYY-MM-DD'),
+        is_outcome: form.isOutcome,
+        category_id: form.categoryId,
+        title: form.title || null,
+      }
+
+      const res = await movementMergeMovementPost(body)
+      if (res.status === 200) {
+        await loadAllTransactions()
+        closeTransactionSheet()
+      } else {
+        console.log('save failed:', res.status)
+      }
     } catch (err) {
-      console.log(err)
+      console.log('save error:', err)
+    } finally {
+      setSaving(false)
     }
   }
 
   return (
-    <Sheet modal open={sheetOpen} onOpenChange={setSheetOpen} snapPoints={['92%']} dismissOnSnapToBottom>
-      <Sheet.Overlay />
-      <Sheet.Frame padding="$4" gap="$3" backgroundColor="$background">
-        <Sheet.Handle />
-        <XStack alignItems="center" justifyContent="space-between">
-          <Button size="$3" backgroundColor={colors.danger} color="#fff" onPress={() => setSheetOpen(false)}>
-            CANCEL
-          </Button>
-          <Paragraph fontWeight="bold" fontSize="$6">
-            {editing ? 'Edit transaction' : 'Add a transaction'}
-          </Paragraph>
-          <Button size="$3" backgroundColor={colors.success} color="#fff" onPress={save}>
-            SAVE
-          </Button>
-        </XStack>
+    <>
+      <Sheet
+        modal
+        open={transactionSheetOpen}
+        onOpenChange={(open) => {
+          if (!open) closeTransactionSheet()
+        }}
+        snapPoints={[92]}
+        dismissOnSnapToBottom
+        animation="quick"
+      >
+        <Sheet.Overlay />
+        <Sheet.Frame padding="$4" gap="$3" backgroundColor="$background">
+          <Sheet.Handle />
 
-        <YStack gap="$1">
-          <Paragraph fontWeight="bold">Amount</Paragraph>
-          <Input keyboardType="numeric" placeholder="0" value={amount} onChangeText={setAmount} />
-        </YStack>
+          <XStack alignItems="center" justifyContent="space-between">
+            <Button
+              size="$3"
+              backgroundColor={colors.danger}
+              color="#fff"
+              onPress={closeTransactionSheet}
+            >
+              CANCEL
+            </Button>
+            <Paragraph fontWeight="bold" fontSize="$6">
+              {editing ? 'Edit transaction' : 'Add a transaction'}
+            </Paragraph>
+            <Button
+              size="$3"
+              backgroundColor={colors.success}
+              color="#fff"
+              disabled={saving}
+              opacity={saving ? 0.6 : 1}
+              onPress={save}
+            >
+              {saving ? '...' : 'SAVE'}
+            </Button>
+          </XStack>
 
-        <YStack gap="$1">
-          <Paragraph fontWeight="bold">Date</Paragraph>
-          <Button justifyContent="flex-start" borderWidth={1} borderColor="$borderColor" onPress={() => setShowPicker(true)}>
-            {dayjs(date).format('DD/MM/YYYY')}
-          </Button>
-          {showPicker && (
-            <DateTimePicker
-              value={date}
-              mode="date"
-              display="default"
-              onChange={(_e, d) => {
-                setShowPicker(false)
-                if (d) setDate(d)
-              }}
-            />
-          )}
-        </YStack>
+          <Sheet.ScrollView flex={1}>
+            <YStack gap="$3" paddingBottom="$4">
+              {/* Category — key remounts the select for fresh state on each sheet open */}
+              <SearchSelect<CategoryOption>
+                key={`category-${transactionSheetOpen}`}
+                label="Category"
+                placeholder="Search category..."
+                options={categoryOptions}
+                selectedLabel={selectedCategory?.title ?? null}
+                onPick={(opt) =>
+                  setForm((f) => ({ ...f, categoryId: opt.category.id ?? null }))
+                }
+                onClear={() => setForm((f) => ({ ...f, categoryId: null }))}
+                emptyText="No categories found"
+                renderIcon={(opt) =>
+                  opt.category.icon ? (
+                    <Ionicons
+                      name={opt.category.icon as any}
+                      size={16}
+                      color={opt.category.color ?? colors.medium}
+                    />
+                  ) : null
+                }
+              />
 
-        <XStack gap="$2">
-          <Button
-            flex={1}
-            fontWeight="bold"
-            borderWidth={1}
-            borderColor={colors.danger}
-            backgroundColor={isOutcome ? colors.danger : '$background'}
-            color={isOutcome ? '#fff' : colors.danger}
-            onPress={() => setIsOutcome(true)}
-          >
-            Outcome
-          </Button>
-          <Button
-            flex={1}
-            fontWeight="bold"
-            borderWidth={1}
-            borderColor={colors.success}
-            backgroundColor={!isOutcome ? colors.success : '$background'}
-            color={!isOutcome ? '#fff' : colors.success}
-            onPress={() => setIsOutcome(false)}
-          >
-            Income
-          </Button>
-        </XStack>
+              {/* Title — allows typing a custom value too */}
+              <SearchSelect<SearchSelectOption>
+                key={`title-${transactionSheetOpen}`}
+                label="Title"
+                placeholder="Search or type new..."
+                options={titleOptions}
+                selectedLabel={form.title || null}
+                onPick={(opt) => setForm((f) => ({ ...f, title: opt.label }))}
+                onClear={() => setForm((f) => ({ ...f, title: '' }))}
+                emptyText="No titles yet — type to add one"
+                allowCustom
+                onCustomSelect={(text) => setForm((f) => ({ ...f, title: text }))}
+              />
 
-        <YStack gap="$1">
-          <Paragraph fontWeight="bold">Reference</Paragraph>
-          <Input
-            placeholder="Reference"
-            value={reference}
-            onChangeText={(t) => {
-              setReference(t)
-              searchReferences(t)
-            }}
-          />
-          <ScrollView style={{ maxHeight: 180 }}>
-            <YStack>
-              {results.map((r, i) => (
+              {/* Amount */}
+              <YStack gap="$1">
+                <Paragraph fontWeight="bold">Amount</Paragraph>
+                <Input
+                  keyboardType="decimal-pad"
+                  inputMode="decimal"
+                  placeholder="0"
+                  value={form.amount}
+                  onChangeText={(t) => {
+                    let cleaned = t.replace(/[^0-9.]/g, '')
+                    const dot = cleaned.indexOf('.')
+                    if (dot !== -1) {
+                      cleaned = cleaned.slice(0, dot + 1) + cleaned.slice(dot + 1).replace(/\./g, '')
+                    }
+                    setForm((f) => ({ ...f, amount: cleaned }))
+                  }}
+                />
+              </YStack>
+
+              {/* Date */}
+              <YStack gap="$1">
+                <Paragraph fontWeight="bold">Date</Paragraph>
+                {Platform.OS === 'web' ? (
+                  <input
+                    type="date"
+                    value={dayjs(form.date).format('YYYY-MM-DD')}
+                    onChange={(e) => {
+                      const d = dayjs(e.target.value)
+                      if (d.isValid()) setForm((f) => ({ ...f, date: d.toDate() }))
+                    }}
+                    style={{
+                      width: '100%',
+                      boxSizing: 'border-box',
+                      padding: '10px 12px',
+                      fontSize: 16,
+                      border: '1px solid #ccc',
+                      borderRadius: 8,
+                      backgroundColor: '#fff',
+                    }}
+                  />
+                ) : (
+                  <>
+                    <Button
+                      justifyContent="flex-start"
+                      borderWidth={1}
+                      borderColor="$borderColor"
+                      onPress={() => setShowPicker(true)}
+                    >
+                      {dayjs(form.date).format('DD/MM/YYYY')}
+                    </Button>
+                    {showPicker && Platform.OS === 'ios' && (
+                      <YStack gap="$2">
+                        <DateTimePicker
+                          value={form.date}
+                          mode="date"
+                          display="spinner"
+                          onChange={(_event, d) => {
+                            if (d) setForm((f) => ({ ...f, date: d }))
+                          }}
+                        />
+                        <Button size="$3" onPress={() => setShowPicker(false)}>
+                          Done
+                        </Button>
+                      </YStack>
+                    )}
+                  </>
+                )}
+              </YStack>
+
+              {/* Outcome / Income */}
+              <XStack gap="$2">
                 <Button
-                  key={'referenceItem' + i}
-                  unstyled
-                  flexDirection="row"
-                  alignItems="center"
-                  gap="$2"
-                  padding="$2"
-                  borderBottomWidth={1}
-                  borderColor="$borderColor"
-                  justifyContent="flex-start"
-                  onPress={() => setReference(r)}
+                  flex={1}
+                  fontWeight="bold"
+                  borderWidth={1}
+                  borderColor={colors.danger}
+                  backgroundColor={form.isOutcome ? colors.danger : '$background'}
+                  color={form.isOutcome ? '#fff' : colors.danger}
+                  onPress={() => setForm((f) => ({ ...f, isOutcome: true }))}
                 >
-                  <Ionicons name={r === reference ? 'checkmark-circle' : 'search'} size={16} color={colors.dark} />
-                  <Text>{r}</Text>
+                  Outcome
                 </Button>
-              ))}
+                <Button
+                  flex={1}
+                  fontWeight="bold"
+                  borderWidth={1}
+                  borderColor={colors.success}
+                  backgroundColor={!form.isOutcome ? colors.success : '$background'}
+                  color={!form.isOutcome ? '#fff' : colors.success}
+                  onPress={() => setForm((f) => ({ ...f, isOutcome: false }))}
+                >
+                  Income
+                </Button>
+              </XStack>
             </YStack>
-          </ScrollView>
-        </YStack>
-      </Sheet.Frame>
-    </Sheet>
+          </Sheet.ScrollView>
+        </Sheet.Frame>
+      </Sheet>
+
+      {/* Android: the native dialog must mount OUTSIDE the Sheet's RN Modal,
+        otherwise it opens behind the modal window and nothing appears to happen */}
+      {showPicker && Platform.OS === 'android' && (
+        <DateTimePicker
+          value={form.date}
+          mode="date"
+          display="default"
+          onChange={(event, d) => {
+            setShowPicker(false)
+            if (event.type === 'set' && d) {
+              setForm((f) => ({ ...f, date: d }))
+            }
+          }}
+        />
+      )}
+    </>
   )
 }

@@ -1,6 +1,11 @@
 export interface User {
-  Email: string
-  Token: string // JWT returned by /getAuth and /user
+  id?: number | null
+  username?: string | null
+  email?: string | null
+  profile_pic?: string | null
+  // legacy fields (kept for backward compatibility)
+  Email?: string
+  Token?: string
 }
 
 export interface Transaction {
@@ -9,5 +14,6 @@ export interface Transaction {
   Amount: number
   Date: string // YYYY-MM-DD
   IsOutcome: boolean
-  Reference: string
+  Title: string
+  CategoryId: number | null
 }
