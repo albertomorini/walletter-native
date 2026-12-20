@@ -1,4 +1,4 @@
-import { getServerUrl } from "../config"
+import { getApiUrl, getServerUrl } from "../config"
 import { ensureAuthLoaded, getRefreshToken, getToken, isTokenExpired, refreshSession } from "./authStore"
 import { ApiError } from "./client"
 
@@ -13,7 +13,7 @@ function tryRefresh(): Promise<boolean> {
 
 // orvalFetch, first lines:
 export const orvalFetch = async <T>(url: string, options: RequestInit): Promise<T> => {
-    const base = await getServerUrl()
+    const fullUrl = await getApiUrl(url)   // es. http://localhost:33211/api/auth
     await ensureAuthLoaded()
 
     // access token già scaduto → refresh PRIMA della richiesta, così evitiamo il 401
@@ -33,7 +33,7 @@ export const orvalFetch = async <T>(url: string, options: RequestInit): Promise<
         const controller = new AbortController()
         const timeout = setTimeout(() => controller.abort(), 15000)
         try {
-            return await fetch(`${base}${url}`, { ...options, headers, signal: controller.signal })
+            return await fetch(fullUrl, { ...options, headers, signal: controller.signal })
         } finally {
             clearTimeout(timeout)
         }
