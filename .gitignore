@@ -8,3 +8,4 @@ app/.expo/
 server/certs/
 server/config.json
 
+.env

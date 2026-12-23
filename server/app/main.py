@@ -13,6 +13,7 @@ async def lifespan(app: FastAPI):
     await wait_for_db()
     await init_schema_once()
     yield
+    print("FastAPI server closed")
 
 async def validation_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
     errors = [
