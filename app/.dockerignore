@@ -1,0 +1,5 @@
+# build context is ./app (see compose.yaml) — the repo-root .dockerignore does not apply here
+node_modules
+.expo
+dist
+*.log

@@ -2,15 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 
 const STORAGE_KEY = 'ServerUrl'
 
-// Su web la stessa origin basta: nginx proxya /api verso il backend
-function defaultServerUrl(): string {
-    if (typeof window !== 'undefined' && window.location?.origin) {
-        return window.location.origin
-    }
-    return process.env.EXPO_PUBLIC_SERVER_URL ?? 'http://localhost:19223'
-}
-
-const DEFAULT_SERVER_URL = defaultServerUrl()
+// Default = backend diretto: host:porta pubblicata del backend nel compose
+const DEFAULT_SERVER_URL = process.env.EXPO_PUBLIC_SERVER_URL || 'http://10.0.0.3:19223'
 
 let serverUrl: string | null = null
 let loadPromise: Promise<void> | null = null
@@ -46,5 +39,5 @@ export async function setServerUrl(url: string): Promise<void> {
 export async function getApiUrl(path: string): Promise<string> {
     const base = await getServerUrl()
     const p = path.startsWith('/') ? path : `/${path}`
-    return `${base}/api${p}`
+    return `${base}${p}`
 }

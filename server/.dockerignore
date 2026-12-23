@@ -1,0 +1,6 @@
+# build context is ./server (see compose.yaml) — keeps venv, certs and local secrets out of the context
+.venv
+certs
+config.json
+**/__pycache__
+**/*.pyc

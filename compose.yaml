@@ -1,34 +1,43 @@
 services:
   db:
     image: docker.io/library/postgres:17
+    env_file: .env
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
-      - db_data:/var/lib/postgresql/data
-    # nessuna porta pubblicata: accessibile solo internamente
+      - ./data/postgres:/var/lib/postgresql/data
+    ports:
+      - "${DB_HOST_PORT}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   backend:
     build: ./server
+    env_file: .env
     environment:
-      SERVER_PORT: "19223"
-      DATABASE_URL: postgresql+asyncpg://alby:Atlante00@db:5432/walletter
+      SERVER_PORT: ${BACKEND_PORT}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       JWT_SECRET: ${JWT_SECRET}
-      TOKEN_EXPIRE_MINUTES: "43200"
-      LOCATION_WEB_APP: http://localhost:33211
+      TOKEN_EXPIRE_MINUTES: ${TOKEN_EXPIRE_MINUTES}
+      LOCATION_WEB_APP: ${LOCATION_WEB_APP}
       USE_HTTPS: "false"
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     ports:
-      - "19223:19223"
+      - "${BACKEND_PORT}:19223"
 
   frontend:
-    build: ./app
+    build:
+      context: ./app
+      args:
+        SERVER_URL: ${LOCATION_WEB_APP}
     ports:
-      - "33211:80"
+      - "${FRONTEND_PORT}:80"
     depends_on:
       - backend
-
-volumes:
-  db_data:

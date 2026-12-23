@@ -6,12 +6,13 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.exceptions import RequestValidationError
 from . import config
 from .routers import router_auth, router_envs, router_transactions
-
+from .database import init_schema_once, wait_for_db
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    await wait_for_db()
+    await init_schema_once()
     yield
-
 
 async def validation_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
     errors = [
