@@ -1,6 +1,5 @@
-import { getApiUrl, getServerUrl } from "../config"
+import { getApiUrl } from "../config"
 import { ensureAuthLoaded, getRefreshToken, getToken, isTokenExpired, refreshSession } from "./authStore"
-import { ApiError } from "./client"
 
 // customFetch (orvalFetch)
 let refreshInFlight: Promise<boolean> | null = null

@@ -9,3 +9,4 @@ server/certs/
 server/config.json
 
 .env
+./.env

@@ -4,7 +4,6 @@ import { Button, Text, XStack } from 'tamagui'
 import { Ionicons } from '@expo/vector-icons'
 import dayjs from 'dayjs'
 
-import { doRequest } from '../../api/client'
 import { getToken } from '../../api/authStore'
 import { useWalletter } from '../../context/WalletterContext'
 import { colors } from '../../theme'
@@ -14,26 +13,7 @@ import { Transaction } from '../../types'
 export default function ListItem({ sTransaction }: { sTransaction: Transaction }) {
   const { loadAllTransactions, openTransactionSheet } = useWalletter()
 
-  function deleteTransaction() {
-    Alert.alert('Delete transaction', 'Confirm the deletion?', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'OK',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await doRequest('deleteTransaction', { idTransaction: sTransaction._id }, { 
-              method: 'POST',
-              token: getToken() 
-            })
-            await loadAllTransactions()
-          } catch (err) {
-            console.log(err)
-          }
-        },
-      },
-    ])
-  }
+
 
   const bg = sTransaction.IsOutcome ? colors.danger : colors.success
 
@@ -66,7 +46,9 @@ export default function ListItem({ sTransaction }: { sTransaction: Transaction }
           borderWidth={1}
           borderColor="#fff"
           icon={<Ionicons name="trash" size={16} color="#fff" />}
-          onPress={deleteTransaction}
+          onPress={()=>{
+            //TODO: missing todo delete method
+          }}
         />
       </XStack>
     </XStack>
